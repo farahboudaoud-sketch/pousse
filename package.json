@@ -1,0 +1,21 @@
+{
+  "name": "pousse",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pousse – prendre soin de ses plantes d'intérieur",
+  "scripts": {
+    "sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.0",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.6.0",
+    "@capacitor/local-notifications": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.6.0",
+    "@fontsource/inter": "^5.0.0",
+    "@fontsource/nunito-sans": "^5.0.0"
+  }
+}
