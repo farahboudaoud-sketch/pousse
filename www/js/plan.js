@@ -3,7 +3,8 @@
 
 const PLAN = (() => {
   const TAILLES = { salon: [6, 5], chambre: [4, 4], bureau: [3, 3], cuisine: [4, 3], salle_de_bain: [3, 3], entree: [3, 2], autre: [3, 3] };
-  const C = 0.866, SN = 0.5, U = 34, HMUR = 1.5, HBAS = 0.22, HCLOISON = 0.4;
+  const C = 0.84, SN = 0.56, U = 34, HMUR = 1.25, HBAS = 0.34, HCLOISON = 0.62, EP = 0.13, SOCLE = 0.32;
+  const CAP = '#34433A', EXT = '#566B55', EXT2 = '#455A47';
   const SOLS = {
     salon: { f: '#C99A63', l: '#B7864F', m: 'parquet' }, bureau: { f: '#C99A63', l: '#B7864F', m: 'parquet' }, autre: { f: '#C99A63', l: '#B7864F', m: 'parquet' },
     chambre: { f: '#D6C79C', l: '#C2B384', m: 'tatami' }, cuisine: { f: '#E4DCC8', l: '#CFC5AC', m: 'carreaux' },
@@ -141,7 +142,7 @@ const PLAN = (() => {
     let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
     pieces.forEach(pc => {
       const r = pc.plan;
-      [[r.x, r.y, HMUR + 0.4], [r.x + r.w, r.y, HMUR + 0.4], [r.x, r.y + r.h, 0], [r.x + r.w, r.y + r.h, 0], [r.x, r.y + r.h, HMUR], [r.x + r.w, r.y, HMUR]].forEach(([x, y, z]) => {
+      [[r.x, r.y, HMUR + 0.4], [r.x + r.w, r.y, HMUR + 0.4], [r.x, r.y + r.h + EP, -SOCLE], [r.x + r.w + EP, r.y + r.h + EP, -SOCLE], [r.x + r.w + EP, r.y, -SOCLE], [r.x, r.y + r.h, HMUR], [r.x + r.w, r.y, HMUR]].forEach(([x, y, z]) => {
         const [a, b] = P(x, y, z); minX = Math.min(minX, a); maxX = Math.max(maxX, a); minY = Math.min(minY, b); maxY = Math.max(maxY, b);
       });
     });
@@ -172,18 +173,20 @@ const PLAN = (() => {
         const a = rp.pt(c - fen / 2, 0), b = rp.pt(c + fen / 2, 0), cc = rp.pt(c + fen / 2 + 0.6, Math.min(2.3, rp.prof - 0.3)), d = rp.pt(c - fen / 2 + 0.6, Math.min(2.3, rp.prof - 0.3));
         g += poly([P(a[0], a[1]), P(b[0], b[1]), P(cc[0], cc[1]), P(d[0], d[1])], '#FFE29A', ' opacity="' + force + '" pointer-events="none"');
       }
-      // murs du fond (nord et ouest) : hauts s'ils donnent sur l'extérieur, bas sinon
+      // murs du fond (nord et ouest) : hauts s'ils donnent sur l'extérieur, cloisons sinon ; épaisseur avec un dessus sombre
       for (let x = r.x; x < r.x + r.w; x++) {
         const h = occupe(x, r.y - 1, pc) ? HCLOISON : HMUR;
         g += poly([P(x, r.y), P(x + 1, r.y), P(x + 1, r.y, h), P(x, r.y, h)], mur, ' stroke="' + mur + '" stroke-width=".6" pointer-events="none"');
-        g += '<line x1="' + P(x, r.y, h)[0] + '" y1="' + P(x, r.y, h)[1] + '" x2="' + P(x + 1, r.y, h)[0] + '" y2="' + P(x + 1, r.y, h)[1] + '" stroke="' + assombrir(mur, 0.72) + '" stroke-width="3" pointer-events="none"/>';
+        g += poly([P(x, r.y - EP, h), P(x + 1, r.y - EP, h), P(x + 1, r.y, h), P(x, r.y, h)], CAP, ' stroke="' + CAP + '" stroke-width=".6" pointer-events="none"');
       }
       for (let y = r.y; y < r.y + r.h; y++) {
         const h = occupe(r.x - 1, y, pc) ? HCLOISON : HMUR;
-        const m2 = assombrir(mur, 0.92);
+        const m2 = assombrir(mur, 0.9);
         g += poly([P(r.x, y), P(r.x, y + 1), P(r.x, y + 1, h), P(r.x, y, h)], m2, ' stroke="' + m2 + '" stroke-width=".6" pointer-events="none"');
-        g += '<line x1="' + P(r.x, y, h)[0] + '" y1="' + P(r.x, y, h)[1] + '" x2="' + P(r.x, y + 1, h)[0] + '" y2="' + P(r.x, y + 1, h)[1] + '" stroke="' + assombrir(mur, 0.7) + '" stroke-width="3" pointer-events="none"/>';
+        g += poly([P(r.x - EP, y, h), P(r.x, y, h), P(r.x, y + 1, h), P(r.x - EP, y + 1, h)], CAP, ' stroke="' + CAP + '" stroke-width=".6" pointer-events="none"');
       }
+      // coin nord-ouest
+      { const h = Math.max(occupe(r.x, r.y - 1, pc) ? HCLOISON : HMUR, occupe(r.x - 1, r.y, pc) ? HCLOISON : HMUR); g += poly([P(r.x - EP, r.y - EP, h), P(r.x, r.y - EP, h), P(r.x, r.y, h), P(r.x - EP, r.y, h)], CAP, ' pointer-events="none"'); }
       // fenêtre
       if (pc.orient !== 'X') {
         const fen = Math.min(2.2, rp.len - 0.8), c = rp.len / 2;
@@ -223,14 +226,30 @@ const PLAN = (() => {
         objets.push({ k: o.x + o.y + 0.01, s: '<g class="plante-iso" data-id="' + o.p.id + '" transform="translate(' + bx.toFixed(1) + ',' + by.toFixed(1) + ')"><ellipse cx="0" cy="-1" rx="' + (hh * 0.22).toFixed(1) + '" ry="' + (hh * 0.09).toFixed(1) + '" fill="rgba(40,30,20,.22)"/><image href="' + imgPlante(o.p) + '" x="' + (-hh / 2).toFixed(1) + '" y="' + (-hh).toFixed(1) + '" width="' + hh.toFixed(1) + '" height="' + hh.toFixed(1) + '" preserveAspectRatio="xMidYMax meet"/>' + (opts.points ? '<circle cx="' + (hh * 0.3).toFixed(1) + '" cy="' + (-hh * 0.9).toFixed(1) + '" r="5" class="k' + k + '" stroke="#FFFDF6" stroke-width="2"/>' : '') + '</g>' });
       });
       objets.sort((a, b) => a.k - b.k).forEach(o => { g += o.s; });
-      // murets avant (coupés pour voir l'intérieur)
-      const avant = [];
-      for (let x = r.x; x < r.x + r.w; x++) avant.push([P(x, r.y + r.h), P(x + 1, r.y + r.h), P(x + 1, r.y + r.h, HBAS), P(x, r.y + r.h, HBAS)]);
-      for (let y = r.y; y < r.y + r.h; y++) avant.push([P(r.x + r.w, y), P(r.x + r.w, y + 1), P(r.x + r.w, y + 1, HBAS), P(r.x + r.w, y, HBAS)]);
-      avant.forEach((q, i) => { const f = i < r.w ? mur : assombrir(mur, 0.9); g += poly(q, f, ' stroke="' + assombrir(mur, 0.7) + '" stroke-width=".8" pointer-events="none"'); });
+      // murets avant, seulement côté extérieur (coupés pour voir l'intérieur) : face extérieure sombre et dessus épais
+      for (let x = r.x; x < r.x + r.w; x++) if (!occupe(x, r.y + r.h, pc)) {
+        const y = r.y + r.h;
+        g += poly([P(x, y + EP, -SOCLE), P(x + 1, y + EP, -SOCLE), P(x + 1, y + EP, HBAS), P(x, y + EP, HBAS)], EXT, ' stroke="' + EXT + '" stroke-width=".6" pointer-events="none"');
+        g += poly([P(x, y, HBAS), P(x + 1, y, HBAS), P(x + 1, y + EP, HBAS), P(x, y + EP, HBAS)], CAP, ' stroke="' + CAP + '" stroke-width=".6" pointer-events="none"');
+      }
+      for (let y = r.y; y < r.y + r.h; y++) if (!occupe(r.x + r.w, y, pc)) {
+        const x = r.x + r.w;
+        g += poly([P(x + EP, y, -SOCLE), P(x + EP, y + 1, -SOCLE), P(x + EP, y + 1, HBAS), P(x + EP, y, HBAS)], EXT2, ' stroke="' + EXT2 + '" stroke-width=".6" pointer-events="none"');
+        g += poly([P(x, y, HBAS), P(x + EP, y, HBAS), P(x + EP, y + 1, HBAS), P(x, y + 1, HBAS)], CAP, ' stroke="' + CAP + '" stroke-width=".6" pointer-events="none"');
+      }
+      if (!occupe(r.x + r.w, r.y + r.h, pc) && !occupe(r.x + r.w - 1, r.y + r.h, pc) && !occupe(r.x + r.w, r.y + r.h - 1, pc)) {
+        const x = r.x + r.w, y = r.y + r.h;
+        g += poly([P(x + EP, y, HBAS), P(x + EP, y + EP, HBAS), P(x, y + EP, HBAS), P(x, y, HBAS)], CAP, ' pointer-events="none"');
+        g += poly([P(x, y + EP, -SOCLE), P(x + EP, y + EP, -SOCLE), P(x + EP, y + EP, HBAS), P(x, y + EP, HBAS)], EXT, ' pointer-events="none"');
+        g += poly([P(x + EP, y, -SOCLE), P(x + EP, y + EP, -SOCLE), P(x + EP, y + EP, HBAS), P(x + EP, y, HBAS)], EXT2, ' pointer-events="none"');
+      }
       if (pc.orient === 'S' || pc.orient === 'E') {
         const fen = Math.min(2.2, rp.len - 0.8), c = rp.len / 2, a = rp.pt(c - fen / 2, 0), b = rp.pt(c + fen / 2, 0);
-        g += poly([P(a[0], a[1], 0), P(b[0], b[1], 0), P(b[0], b[1], HBAS), P(a[0], a[1], HBAS)], nuit ? '#2E4560' : '#BFE0EA', ' stroke="#7A5534" stroke-width="2" pointer-events="none"');
+        const ext = (pc.orient === 'S' && !occupe(Math.floor(a[0]), r.y + r.h, pc)) || (pc.orient === 'E' && !occupe(r.x + r.w, Math.floor(a[1]), pc));
+        if (ext) {
+          const off = pc.orient === 'S' ? [0, EP] : [EP, 0];
+          g += poly([P(a[0] + off[0], a[1] + off[1], 0.05), P(b[0] + off[0], b[1] + off[1], 0.05), P(b[0] + off[0], b[1] + off[1], HBAS - 0.04), P(a[0] + off[0], a[1] + off[1], HBAS - 0.04)], nuit ? '#2E4560' : '#BFE0EA', ' stroke="#2F3A2D" stroke-width="1.5" pointer-events="none"');
+        }
       }
       g += '</g>';
       monde += g;

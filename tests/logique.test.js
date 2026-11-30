@@ -91,7 +91,8 @@ test('recherche', () => {
   assert.strictEqual(L.chercher(PLANTES, 'calatea')[0].id.startsWith('calathea'), true);
   assert(L.chercher(PLANTES, 'hoya').some(p => p.id === 'g_hoya'));
   assert.strictEqual(L.rapprocher(PLANTES, 'Monstera deliciosa').id, 'monstera');
-  assert.strictEqual(L.rapprocher(PLANTES, 'Philodendron gloriosum').id, 'g_philodendron');
+  assert.strictEqual(L.rapprocher(PLANTES, 'Philodendron verrucosum').id, 'g_philodendron');
+  assert.strictEqual(L.rapprocher(PLANTES, 'Philodendron gloriosum').id, 'philodendron_gloriosum');
 });
 
 test('vacances', () => {

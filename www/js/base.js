@@ -2,6 +2,7 @@
 'use strict';
 
 const CLE = 'pousse-v1';
+const cleIdentification = () => ((E.reglages.plantnet || '').trim() || ((window.POUSSE_CONFIG || {}).plantnet || '').trim());
 const ETAT_VIDE = () => ({ version: 1, bienvenue: false, setupFait: false, pieces: [], plantes: [], historique: [], especesPerso: [], reglages: { notifs: true, heure: '09:00', plantnet: '' } });
 let E = charger();
 
@@ -275,7 +276,7 @@ function choisirImage() {
 
 /* ---------- Identification par photo (Pl@ntNet, facultatif) ---------- */
 async function identifier(fichier) {
-  const cle = (E.reglages.plantnet || '').trim();
+  const cle = cleIdentification();
   if (!cle) throw new Error('cle');
   const data = await reduireImage(fichier, 1280);
   const blob = await (await fetch(data)).blob();

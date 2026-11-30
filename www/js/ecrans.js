@@ -27,6 +27,7 @@ function afficher() {
   else if (a === 'piece' && piece(b)) ecran = ecranPiece(piece(b));
   else if (a === 'plante' && plante(b) && c === 'modifier') ecran = ecranDetails(null, q, plante(b));
   else if (a === 'plante' && plante(b)) ecran = ecranFiche(plante(b));
+  else if (a === 'espece' && b && espece(b)) ecran = ecranEspece(espece(b), q);
   else if (a === 'ajout' && b && espece(b)) ecran = ecranDetails(espece(b), q);
   else if (a === 'ajout') ecran = ecranAjout(q);
   else if (a === 'identifier') ecran = ecranIdentifier(q);
@@ -395,6 +396,16 @@ function ecranAlertes() {
   return { html: html + '</div>', nav: 'alertes', init: r => $$('[data-o]', r).forEach(b => b.onclick = () => { S.ongletSoins = b.dataset.o === 'histo' ? 'histo' : 'avenir'; afficher(); }) };
 }
 
+function blocBesoins(sp, notes) {
+  const b = (ic, t, val, large) => '<div class="besoin' + (large ? ' large' : '') + '"><div class="t">' + I(ic) + t + '</div><div class="v">' + val + '</div></div>';
+  return '<div class="besoins">' + b('goutte', 'Arrosage', 'Tous les ' + sp.e[0] + ' j, ' + sp.e[1] + ' j en hiver') + b('soleil', 'Lumière', L.LUMIERES_LONG[sp.lu[0]] + (sp.lu[1] !== sp.lu[0] ? ' à ' + L.LUMIERES_LONG[sp.lu[1]].toLowerCase() : '')) +
+      b('humidite', 'Humidité', ['', 'Air sec toléré', 'Air normal', 'Air humide'][sp.h]) + b('thermo', 'Température', esc(sp.t)) +
+      b('engrais', 'Engrais', sp.en ? (sp.en === 15 ? 'Tous les 15 jours' : sp.en === 30 ? '1 fois par mois' : 'Tous les ' + Math.round(sp.en / 30) + ' mois') + ', de mars à septembre' : 'Pas besoin') +
+      b('pot', 'Rempotage', sp.rp ? 'Tous les ' + sp.rp + ' an' + (sp.rp > 1 ? 's' : '') + ', au printemps' : 'Jamais') + b('terreau', 'Terreau', esc(sp.te), true) +
+      (sp.tx ? b('patte', 'Toxicité', sp.tx === 'tous' ? 'Toxique pour les humains et les animaux : hors de portée des enfants, chats et chiens.' : 'Toxique pour les chats et les chiens.', true) : '') +
+      b('info', 'Le conseil', esc(sp.c), true) + (notes ? b('crayon', 'Mes notes', esc(notes), true) : '') + '</div>';
+}
+
 /* ---------- Fiche d'une plante ---------- */
 function ecranFiche(p) {
   const sp = especeDe(p), v = phraseVerdict(p);
@@ -415,13 +426,7 @@ function ecranFiche(p) {
   html += '<div class="carte" style="margin-top:12px"><ul class="historique">' + soins.map(s => '<li>' + I(SOINS[s.type].ic) + '<span>' + texteTache(s) + '</span><span class="d">' + L.dateCourte(s.date) + '</span></li>').join('') + '</ul><p class="petit muted" style="margin-top:8px">Dernier arrosage : ' + (p.arrose ? L.dateCourte(p.arrose) : 'pas encore noté') + ' · Rythme actuel : tous les ' + L.intervalleArrosage(p, sp, new Date()) + ' jours' + (L.estHiver(new Date()) ? ' (hiver)' : '') + '</p></div>';
   html += '<div class="onglets" style="margin-top:20px">' + [['entretien', 'Entretien'], ['journal', 'Journal'], ['histo', 'Historique'], ['boutures', 'Boutures']].map(([k, t]) => '<button class="' + (onglet === k ? 'on' : '') + '" data-o="' + k + '">' + t + '</button>').join('') + '</div><div id="onglet" style="margin-top:14px">';
   if (onglet === 'entretien') {
-    const b = (ic, t, val, large) => '<div class="besoin' + (large ? ' large' : '') + '"><div class="t">' + I(ic) + t + '</div><div class="v">' + val + '</div></div>';
-    html += '<div class="besoins">' + b('goutte', 'Arrosage', 'Tous les ' + sp.e[0] + ' j, ' + sp.e[1] + ' j en hiver') + b('soleil', 'Lumière', L.LUMIERES_LONG[sp.lu[0]] + (sp.lu[1] !== sp.lu[0] ? ' à ' + L.LUMIERES_LONG[sp.lu[1]].toLowerCase() : '')) +
-      b('humidite', 'Humidité', ['', 'Air sec toléré', 'Air normal', 'Air humide'][sp.h]) + b('thermo', 'Température', esc(sp.t)) +
-      b('engrais', 'Engrais', sp.en ? (sp.en === 15 ? 'Tous les 15 jours' : sp.en === 30 ? '1 fois par mois' : 'Tous les ' + Math.round(sp.en / 30) + ' mois') + ', de mars à septembre' : 'Pas besoin') +
-      b('pot', 'Rempotage', sp.rp ? 'Tous les ' + sp.rp + ' an' + (sp.rp > 1 ? 's' : '') + ', au printemps' : 'Jamais') + b('terreau', 'Terreau', esc(sp.te), true) +
-      (sp.tx ? b('patte', 'Toxicité', sp.tx === 'tous' ? 'Toxique pour les humains et les animaux : hors de portée des enfants, chats et chiens.' : 'Toxique pour les chats et les chiens.', true) : '') +
-      b('info', 'Le conseil', esc(sp.c), true) + (p.notes ? b('crayon', 'Mes notes', esc(p.notes), true) : '') + '</div>' +
+    html += blocBesoins(sp, p.notes) +
       '<a class="btn contour large" href="#/diagnostic?plante=' + p.id + '" style="margin-top:14px">' + I('stetho') + 'Elle a un souci ?</a>';
   } else if (onglet === 'journal') {
     html += '<div class="journal" id="journal"><button class="ajout" id="ajout-photo">' + I('photo') + 'Ajouter</button></div><p class="petit muted" style="margin-top:10px">Une photo de temps en temps, et tu la verras grandir.</p>';
@@ -472,7 +477,7 @@ async function chargerJournal(r, p) {
 
 /* ---------- Ajouter : choisir l'espèce ---------- */
 function ecranAjout(q) {
-  const suite = sp => '#/ajout/' + sp.id + (q.piece ? '?piece=' + q.piece : q.pour ? '?pour=' + q.pour : '');
+  const suite = sp => (q.pour ? '#/ajout/' : '#/espece/') + sp.id + (q.piece ? '?piece=' + q.piece : q.pour ? '?pour=' + q.pour : '');
   const res = t => {
     const l = L.chercher(toutesEspeces(), t).slice(0, 25);
     if (!l.length) return '<div class="vide">Je ne la trouve pas.<br><a class="lien" href="#/fiche-perso">Créer sa fiche à la main</a> ou <a class="lien" href="#/identifier">choisir une famille</a>.</div>';
@@ -490,8 +495,8 @@ function ecranAjout(q) {
 /* ---------- Identifier ---------- */
 function ecranIdentifier(q) {
   const familles = toutesEspeces().filter(s => s.genre);
-  const suite = sp => '#/ajout/' + sp.id + (q.piece ? '?piece=' + q.piece : '');
-  const cle = !!(E.reglages.plantnet || '').trim();
+  const suite = sp => '#/espece/' + sp.id + (q.piece ? '?piece=' + q.piece : '');
+  const cle = !!cleIdentification();
   return {
     html: '<div class="ecran">' + entete('Quelle est cette plante ?', '#/ajout') +
       (cle ? '<div class="carte" style="text-align:center"><p class="muted petit" style="margin-bottom:12px">Prends une feuille en photo, bien nette, sur un fond simple.</p><button class="btn large" id="photo">' + I('photo') + 'Prendre ou choisir une photo</button><div id="res" style="margin-top:12px;text-align:left"></div></div>'
@@ -516,6 +521,32 @@ function ecranIdentifier(q) {
   };
 }
 
+/* ---------- Fiche descriptive d'une espèce (avant l'ajout) ---------- */
+function ecranEspece(sp, q) {
+  const occ = (pc, z) => E.plantes.filter(x => x.piece === pc.id && x.zone === z).length;
+  const best = L.meilleursEndroits(sp, E.pieces, occ);
+  const top = best.filter(b => b.k === 0 && !b.plein).slice(0, 3);
+  const ok = top.length ? top : best.filter(b => b.k <= 1 && !b.plein).slice(0, 2);
+  const mauvaise = best.length && best[0].k >= 2;
+  const lumTxt = L.LUMIERES_LONG[sp.lu[0]] + (sp.lu[1] !== sp.lu[0] ? ' à ' + L.LUMIERES_LONG[sp.lu[1]].toLowerCase() : '');
+  let conseil;
+  if (!E.pieces.length) conseil = '<p class="petit muted">Ajoute une pièce à ton appart et je te dirai où elle sera le mieux.</p>';
+  else if (mauvaise) conseil = '<p class="petit">Aucun coin de ton appart ne lui convient vraiment : elle aime ' + esc(lumTxt.toLowerCase()) + '. Tu peux quand même l’adopter, je te dirai ce qu’il vaut mieux surveiller.</p>';
+  else conseil = '<div class="pile">' + ok.map((o, i) => {
+    const e = L.evaluer(sp, o.piece, o.zone);
+    return '<div class="resultat" style="cursor:default"><span class="point k' + o.k + '" style="margin:0 6px"></span><div style="flex:1"><b>' + esc(o.piece.nom) + '</b> · ' + L.ZONES[o.zone].n + (i === 0 ? ' <span class="pastille">le mieux</span>' : '') + '<p class="muted petit">Lumière ' + L.LUMIERES[e.lum] + ', air ' + L.HUMIDITES[e.hum] + '</p></div></div>';
+  }).join('') + '</div>';
+  const pieceReco = ok[0] ? ok[0].piece.id : '';
+  const suite = '#/ajout/' + sp.id + (q.piece ? '?piece=' + q.piece : pieceReco ? '?piece=' + pieceReco : '') + (q.parent ? (q.piece || pieceReco ? '&' : '?') + 'parent=' + q.parent : '');
+  const html = '<div class="fiche-haut"><div class="barre"><button class="icone-btn" data-retour="#/ajout' + (q.piece ? '?piece=' + q.piece : '') + '" aria-label="Retour">' + I('retour') + '</button></div><div class="portrait"><img src="' + imgEspece(sp) + '" alt=""></div></div>' +
+    '<div class="fiche-nom"><h1>' + esc(sp.n) + '</h1><p class="latin">' + esc(sp.l) + '</p><div class="pastilles">' + (sp.genre ? '<span class="pastille neutre">fiche générale</span>' : '') + (sp.tx ? '<span class="pastille terre">' + I('patte') + (sp.tx === 'tous' ? 'Toxique' : 'Toxique pour les animaux') + '</span>' : '') + '</div></div>' +
+    '<div class="ecran" style="padding-top:18px">' +
+    '<div class="section" style="margin-top:0"><h2>Où la mettre chez toi</h2>' + conseil + '</div>' +
+    '<div class="section"><h2>Ce qu’elle demande</h2>' + blocBesoins(sp, '') + '</div>' +
+    '<a class="btn large" href="' + suite + '" style="margin:18px 0 8px">' + I('plus') + 'Ajouter à mon appart</a></div>';
+  return { html, nav: 'plantes' };
+}
+
 /* ---------- Détails : ajout ou modification ---------- */
 function ecranDetails(sp, q, p) {
   const modif = !!p;
@@ -533,7 +564,7 @@ function ecranDetails(sp, q, p) {
   const zoneDef = modif ? p.zone : (best.find(b => b.piece.id === pieceDef) || {}).zone || 'sol';
   const v = modif ? p : { surnom: '', adoption: auj(), ageAdoption: parent ? 0 : null, notes: '' };
   const optPieces = E.pieces.map(pc => '<option value="' + pc.id + '"' + (pc.id === pieceDef ? ' selected' : '') + '>' + esc(pc.nom) + '</option>').join('');
-  const html = '<div class="ecran">' + entete(modif ? 'Modifier' : parent ? 'Nouvelle bouture' : 'Presque fini', modif ? '#/plante/' + p.id : '#/ajout' + (q.piece ? '?piece=' + q.piece : '')) +
+  const html = '<div class="ecran">' + entete(modif ? 'Modifier' : parent ? 'Nouvelle bouture' : 'Presque fini', modif ? '#/plante/' + p.id : '#/espece/' + sp.id + (q.piece ? '?piece=' + q.piece : '')) +
     '<div class="carte" style="display:flex;gap:12px;align-items:center"><div class="vignette" style="width:56px;height:56px;border-radius:14px;background:var(--tendre);display:flex;align-items:flex-end;justify-content:center"><img src="' + imgEspece(sp) + '" style="height:90%"></div><div style="flex:1"><b>' + esc(sp.n) + '</b><p class="latin petit">' + esc(sp.l) + '</p></div>' + (modif ? '<a class="lien" href="#/ajout?pour=' + p.id + '">Changer</a>' : '') + '</div>' +
     (parent ? '<p class="petit muted" style="margin-top:10px">' + I('ciseaux').replace('<svg', '<svg style="width:14px;height:14px;vertical-align:-2px"') + ' Bouture de ' + esc(parent.surnom) + '</p>' : '') +
     '<label class="champ"><span>Son petit nom</span><input type="text" id="surnom" maxlength="40" placeholder="' + esc(parent ? 'Petit ' + parent.surnom : 'Gérard, Lulu, Bonbon…') + '" value="' + esc(v.surnom) + '"></label><p class="erreur" id="err" hidden>Donne-lui un nom.</p>' +
@@ -653,7 +684,7 @@ function ecranFichePerso(id, q) {
         });
         if (!ex) E.especesPerso.push(fiche);
         sauver();
-        location.hash = ex ? '#/plantes' : '#/ajout/' + fiche.id;
+        location.hash = ex ? '#/plantes' : '#/espece/' + fiche.id;
       };
     }
   };
@@ -720,7 +751,7 @@ function ecranReglages() {
   const html = '<div class="ecran">' + entete('Réglages', '#/') +
     '<div class="carte"><div class="interrupteur"><div><b>Rappels</b><p class="petit muted">Une notification les jours où il y a des soins</p></div><input type="checkbox" id="notifs"' + (R.notifs ? ' checked' : '') + '></div>' +
     '<label class="champ"><span>Heure du rappel</span><input type="time" id="heure" value="' + esc(R.heure) + '"></label></div>' +
-    '<div class="carte"><b>Identification par photo</b><p class="petit muted" style="margin:6px 0 4px">Crée un compte gratuit sur my.plantnet.org, puis copie ta clé d’API ici (500 identifications par jour). La photo est envoyée à Pl@ntNet seulement quand tu lances une identification.</p><label class="champ"><span>Clé Pl@ntNet</span><input type="password" id="cle" value="' + esc(R.plantnet) + '" placeholder="2b10…" autocomplete="off"></label></div>' +
+    '<div class="carte"><b>Identification par photo</b><p class="petit muted" style="margin:6px 0 4px">' + (((window.POUSSE_CONFIG || {}).plantnet) ? 'Elle marche déjà : une clé est intégrée à l’appli. Tu peux coller ta propre clé ci-dessous (facultatif).' : 'Crée un compte gratuit sur my.plantnet.org, puis copie ta clé d’API ici (500 identifications par jour).') + ' La photo est envoyée à Pl@ntNet seulement quand tu lances une identification.</p><label class="champ"><span>Clé Pl@ntNet</span><input type="password" id="cle" value="' + esc(R.plantnet) + '" placeholder="2b10…" autocomplete="off"></label></div>' +
     '<div class="carte"><a class="raccourci" href="#/setup" style="padding:0">' + I('porte') + '<div style="flex:1"><b>Mon appartement</b><p class="petit muted">Pièces, fenêtres, humidité</p></div>' + I('chevron', 'chevron') + '</a></div>' +
     (E.especesPerso.length ? '<div class="carte"><b>Mes fiches créées à la main</b>' + E.especesPerso.map(s => '<a class="raccourci" href="#/fiche-perso/' + s.id + '" style="padding:8px 0 0">' + I('crayon') + '<span style="flex:1">' + esc(s.n) + '</span>' + I('chevron', 'chevron') + '</a>').join('') + '</div>' : '') +
     '<div class="carte"><b>Sauvegarde</b><p class="petit muted" style="margin:6px 0 12px">Copie tes données (pièces, plantes, historique) pour les garder ou les transférer. Les photos du journal ne sont pas incluses.</p><div class="btns"><button class="btn second" id="exp">' + I('copier') + 'Exporter</button><button class="btn second" id="imp">Importer</button></div></div>' +

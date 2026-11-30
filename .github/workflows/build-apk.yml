@@ -41,6 +41,12 @@ jobs:
       - name: Tester la logique
         run: node tests/logique.test.js
 
+      - name: Injecter la clé Pl@ntNet (secret du dépôt)
+        env:
+          PLANTNET_KEY: ${{ secrets.PLANTNET_KEY }}
+        run: |
+          node -e "require('fs').writeFileSync('www/js/config.js', 'window.POUSSE_CONFIG = ' + JSON.stringify({ plantnet: (process.env.PLANTNET_KEY || '').trim() }) + ';\n')"
+
       - name: Copier l'appli dans le projet Android
         run: npx cap sync android
 
