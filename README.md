@@ -14,6 +14,8 @@ Les mises à jour s'installent par-dessus l'ancienne version sans perdre les don
 ## Fonctionnalités
 
 - **Mon appart** : pièces (salon, chambre, bureau, cuisine, salle de bain, entrée…), orientation et taille de la fenêtre, humidité de l'air. Pousse en déduit la lumière de chaque emplacement.
+- **Plan de l'appart** en 3D isométrique, façon maison de poupée : sols, murs, fenêtres et soleil selon l'orientation, meubles et vraies plantes. On glisse une plante d'une pièce à l'autre, jour ou nuit, avec une loupe pour agrandir. Les pièces se placent et se redimensionnent sur une grille dans « Modifier l'appart ».
+- **Appart de démo** : un T3 avec 16 plantes, à charger depuis l'écran d'accueil ou les réglages pour tout essayer.
 - **Vue de chaque pièce** : décor illustré, de jour ou de nuit selon l'heure. Les plantes se posent sur le rebord de fenêtre, l'étagère, le sol près de la fenêtre ou le coin du fond, et se déplacent du doigt. Une pastille indique si l'emplacement leur convient.
 - **Base de plantes** : environ 75 espèces courantes et 17 fiches générales (philodendron, fougère, succulente…) : arrosage été/hiver, lumière, humidité, température, engrais, rempotage, terreau, toxicité, conseil. Recherche par nom courant, nom latin ou surnom, avec tolérance aux fautes. Fiches créées à la main pour les plantes rares.
 - **Identification par photo** (facultative) avec Pl@ntNet : il faut une clé gratuite sur my.plantnet.org, à coller dans les réglages.
@@ -34,6 +36,8 @@ Les données restent sur le téléphone. Seule l'identification Pl@ntNet utilise
   - `js/logique.js` : calculs (lumière, emplacements, calendrier des soins, recherche), sans interface.
   - `js/base.js` : données, icônes, notifications, widget, photos.
   - `js/ecrans.js` : les écrans.
+  - `js/plan.js` : le plan isométrique et l'éditeur de plan.
+  - `js/demo.js` : l'appart de démo.
   - `img/pieces/` et `img/plantes/` : les illustrations.
 - `tests/logique.test.js` : tests de la logique (`node tests/logique.test.js`), lancés à chaque compilation.
 - `android/` : projet Android (Capacitor), avec le widget (`PousseWidget.java`).

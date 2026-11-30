@@ -220,8 +220,8 @@ function ecranBienvenue() {
   return {
     html: '<div class="ecran" style="text-align:center;padding-top:calc(var(--sat) + 40px)"><div style="border-radius:24px;overflow:hidden;box-shadow:var(--ombre);max-width:300px;margin:0 auto 26px;aspect-ratio:3/4"><img src="img/pieces/salon_jour.webp" style="width:100%;height:100%;object-fit:cover"></div>' +
       '<h1>Bienvenue dans Pousse</h1><p class="muted" style="margin:10px auto 26px;max-width:340px">Dessine ton appart, installe tes plantes dans chaque pièce, et laisse Pousse te dire quand les arroser, les nourrir et les rempoter.</p>' +
-      '<button class="btn large" id="go">Créer mon appartement</button></div>',
-    init: r => { $('#go', r).onclick = () => { E.bienvenue = true; sauver(); location.hash = '#/setup'; afficher(); }; }
+      '<button class="btn large" id="go">Créer mon appartement</button><button class="btn contour large" id="demo" style="margin-top:10px">Découvrir avec un appart de démo</button></div>',
+    init: r => { $('#go', r).onclick = () => { E.bienvenue = true; sauver(); location.hash = '#/setup'; afficher(); }; $('#demo', r).onclick = chargerDemo; }
   };
 }
 
@@ -240,6 +240,7 @@ function ecranSetup(premiere) {
   return {
     html: '<div class="ecran">' + (premiere ? '<div class="etapes"><i class="on"></i><i></i></div>' : '') + entete('Mon appartement', premiere ? null : '#/appart', null, premiere ? 'Ajoute tes pièces et dis-moi où sont les fenêtres : c’est ce qui décide de la lumière.' : 'Pièces, fenêtres et humidité') +
       '<h3 style="margin-bottom:8px">Ajouter une pièce</h3><div class="types">' + types.map(t => '<button class="type-btn" data-type="' + t + '"><img src="img/pieces/' + L.DECORS[L.TYPES_PIECES[t].decor].img + '_jour.webp" alt=""><span>' + L.TYPES_PIECES[t].n + '</span></button>').join('') + '</div>' +
+      (E.pieces.length ? '<div class="section"><h2>Le plan</h2><p class="petit muted" style="margin:-4px 0 10px">Fais glisser les pièces pour les placer comme chez toi, et tire le rond vert pour les agrandir. Le trait bleu, c’est la fenêtre.</p>' + PLAN.editeur() + '</div>' : '') +
       '<div class="section"><h2>' + (E.pieces.length ? E.pieces.length + ' pièce' + (E.pieces.length > 1 ? 's' : '') : 'Aucune pièce pour l’instant') + '</h2><div class="pile" id="liste">' + E.pieces.map(carte).join('') + '</div></div>' +
       (E.pieces.length ? '<button class="btn large" id="fini" style="margin-top:22px">' + (premiere ? 'C’est mon appart' : 'Terminé') + '</button>' : '') + '</div>',
     garderDefilement: true,
@@ -248,9 +249,10 @@ function ecranSetup(premiere) {
         const t = b.dataset.type;
         const memes = E.pieces.filter(p => p.type === t).length;
         E.pieces.push({ id: uid(), type: t, nom: L.TYPES_PIECES[t].n + (memes ? ' ' + (memes + 1) : ''), orient: t === 'entree' ? 'X' : 'S', fenetre: t === 'salle_de_bain' ? 'petite' : 'grande', hum: null });
-        sauver(); afficher();
+        PLAN.placerAuto(); sauver(); afficher();
         setTimeout(() => { const c = $$('.piece-edit').pop(); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 50);
       });
+      PLAN.animerEditeur(r, afficher);
       $$('.piece-edit', r).forEach(c => {
         const pc = piece(c.dataset.pid);
         $('.nom', c).onchange = e => { pc.nom = e.target.value.trim() || L.TYPES_PIECES[pc.type].n; sauver(); };
@@ -302,16 +304,28 @@ function ecranAccueil() {
 /* ---------- Mon appart ---------- */
 function ecranAppart() {
   const nuit = S.nuit == null ? estNuit() : S.nuit;
+  if (PLAN.placerAuto()) sauver();
   const sans = E.plantes.filter(p => !piece(p.piece));
-  let html = '<div class="ecran">' + entete('Mon appart', null, '<a class="icone-btn" href="#/setup" aria-label="Modifier les pièces">' + I('crayon') + '</a>', E.pieces.length + ' pièce' + (E.pieces.length > 1 ? 's' : '') + ' · ' + E.plantes.length + ' plante' + (E.plantes.length > 1 ? 's' : ''));
-  html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">' + E.pieces.map(pc => {
+  let html = '<div class="ecran">' + entete('Mon appart', null, '<button class="icone-btn" id="nuit" aria-label="Jour ou nuit">' + I(nuit ? 'soleil' : 'lune') + '</button><a class="icone-btn" href="#/setup" aria-label="Modifier l’appart">' + I('crayon') + '</a>', E.pieces.length + ' pièce' + (E.pieces.length > 1 ? 's' : '') + ' · ' + E.plantes.length + ' plante' + (E.plantes.length > 1 ? 's' : ''));
+  if (E.pieces.length) html += '<div class="plan-boite"><div class="plan-cadre' + (nuit ? ' nuit' : '') + (S.planGrand ? ' grand' : '') + '">' + PLAN.svg({ nuit, points: true }) + '</div><button class="icone-btn zoom" id="zoom" aria-label="' + (S.planGrand ? 'Réduire le plan' : 'Agrandir le plan') + '">' + I(S.planGrand ? 'croix' : 'loupe') + '</button></div><p class="aide-glisser" style="margin-top:8px">' + I('main') + 'Glisse une plante d’une pièce à l’autre, touche une pièce pour y entrer.</p>';
+  html += '<div class="section"><h2>Les pièces</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">' + E.pieces.map(pc => {
     const ps = E.plantes.filter(p => p.piece === pc.id);
     const soif = ps.filter(p => L.prochainArrosage(p, especeDe(p), auj()) <= L.jour()).length;
     const mal = ps.filter(p => evalPlante(p).k === 2).length;
     return '<a href="#/piece/' + pc.id + '" class="carte" style="padding:0;overflow:hidden;text-decoration:none;color:inherit"><div style="aspect-ratio:3/4;overflow:hidden;position:relative">' + scene(pc, false, nuit) + '</div><div style="padding:10px 12px"><h3>' + esc(pc.nom) + '</h3><p class="petit muted">' + (ps.length ? ps.length + ' plante' + (ps.length > 1 ? 's' : '') : 'Vide') + '</p><div class="infos-piece">' + (soif ? '<span class="pastille">' + I('goutte') + soif + '</span>' : '') + (mal ? '<span class="pastille terre">' + I('alerte') + mal + '</span>' : '') + '</div></div></a>';
-  }).join('') + '</div>';
+  }).join('') + '</div></div>';
   if (sans.length) html += '<div class="section"><h2>Sans pièce</h2><div class="pile">' + sans.map(lignePlante).join('') + '</div></div>';
-  return { html: html + '</div>', nav: 'appart' };
+  return {
+    html: html + '</div>', nav: 'appart', garderDefilement: true,
+    init: r => {
+      PLAN.animer(r, afficher);
+      $('#nuit', r).onclick = () => { S.nuit = !nuit; afficher(); };
+      const z = $('#zoom', r);
+      if (z) z.onclick = () => { S.planGrand = !S.planGrand; afficher(); const c = $('.plan-cadre'); if (S.planGrand && c) c.scrollLeft = (c.scrollWidth - c.clientWidth) / 2; };
+      const c = $('.plan-cadre', r);
+      if (c && S.planGrand && !c.dataset.centre) { c.scrollLeft = (c.scrollWidth - c.clientWidth) / 2; }
+    }
+  };
 }
 
 /* ---------- Une pièce ---------- */
@@ -710,6 +724,7 @@ function ecranReglages() {
     '<div class="carte"><a class="raccourci" href="#/setup" style="padding:0">' + I('porte') + '<div style="flex:1"><b>Mon appartement</b><p class="petit muted">Pièces, fenêtres, humidité</p></div>' + I('chevron', 'chevron') + '</a></div>' +
     (E.especesPerso.length ? '<div class="carte"><b>Mes fiches créées à la main</b>' + E.especesPerso.map(s => '<a class="raccourci" href="#/fiche-perso/' + s.id + '" style="padding:8px 0 0">' + I('crayon') + '<span style="flex:1">' + esc(s.n) + '</span>' + I('chevron', 'chevron') + '</a>').join('') + '</div>' : '') +
     '<div class="carte"><b>Sauvegarde</b><p class="petit muted" style="margin:6px 0 12px">Copie tes données (pièces, plantes, historique) pour les garder ou les transférer. Les photos du journal ne sont pas incluses.</p><div class="btns"><button class="btn second" id="exp">' + I('copier') + 'Exporter</button><button class="btn second" id="imp">Importer</button></div></div>' +
+    '<div class="carte"><b>Appart de démo</b><p class="petit muted" style="margin:6px 0 12px">Remplit l’appli avec un T3 et 16 plantes (à arroser, à rempoter, mal placées, boutures…) pour tout essayer. Remplace tes données actuelles.</p><button class="btn second large" id="demo">' + I('feuille') + 'Charger l’appart de démo</button></div>' +
     '<button class="btn danger large" id="raz" style="margin-top:16px">Tout effacer</button>' +
     '<p class="petit muted" style="text-align:center;margin-top:18px">Pousse · ' + window.PLANTES.filter(s => !s.genre).length + ' espèces et ' + window.PLANTES.filter(s => s.genre).length + ' fiches générales<br>Illustrations des pièces et des plantes : planches d’ambiance Pousse</p></div>';
   return {
@@ -737,6 +752,7 @@ function ecranReglages() {
           } catch (e) { f.querySelector('#e').hidden = false; }
         };
       });
+      $('#demo', r).onclick = chargerDemo;
       $('#raz', r).onclick = () => confirmer('Tout effacer ?', 'Pièces, plantes, historique et réglages seront supprimés. Exporte d’abord si tu veux les garder.', 'Tout effacer', () => {
         E.plantes.forEach(p => Photos.toutSupprimer(p.id).catch(() => {}));
         E = ETAT_VIDE(); sauver(); location.hash = '#/'; afficher();

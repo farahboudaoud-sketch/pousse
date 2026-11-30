@@ -239,3 +239,25 @@ a.resultat, a.raccourci, a.carte { color: inherit; text-decoration: none; }
 .plante-scene.arrosee { animation: pousse .5s ease; }
 .goutte { position: absolute; width: 8px; height: 11px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: #8CC7D9; pointer-events: none; animation: tombe .7s ease-in forwards; z-index: 6; }
 @keyframes tombe { from { transform: translateY(-30px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(30px); opacity: 0; } }
+
+/* Plan isométrique */
+.plan-cadre { background: radial-gradient(ellipse at 50% 40%, #FFF8E4 0%, #F1ECDB 75%); border-radius: 22px; box-shadow: var(--ombre); padding: 10px 6px 4px; overflow: hidden; touch-action: pan-y; }
+.plan-cadre.nuit { background: radial-gradient(ellipse at 50% 40%, #2F4438 0%, #1C2A23 80%); }
+.plan-iso { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; font-family: var(--texte); }
+.plan-iso.nuit .monde { filter: brightness(.62) saturate(.8); }
+.plan-iso .piece-iso .sol { cursor: pointer; transition: filter .15s; }
+.plan-iso .piece-iso.survol .sol { filter: brightness(1.12) drop-shadow(0 0 4px #FFD36E); }
+.plan-iso .plante-iso { touch-action: none; }
+.plan-iso .plante-iso image { filter: drop-shadow(0 2px 2px rgba(30,25,15,.25)); }
+.plan-iso circle.k0 { fill: var(--feuille); } .plan-iso circle.k1 { fill: var(--ambre); } .plan-iso circle.k2 { fill: var(--terre); }
+.plan-iso .etiquette { cursor: pointer; }
+.editeur-plan { overflow-x: auto; background: var(--carte); border-radius: 16px; box-shadow: var(--ombre); padding: 8px; touch-action: pan-x pan-y; }
+.editeur-plan svg { display: block; height: auto; }
+.editeur-plan .ed-piece .corps { cursor: move; touch-action: none; }
+.editeur-plan .poignee { cursor: nwse-resize; touch-action: none; }
+.plan-boite { position: relative; }
+.plan-boite .zoom { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border-radius: 12px; }
+.plan-boite .zoom svg { width: 18px; height: 18px; }
+.plan-cadre.grand { overflow-x: auto; scrollbar-width: none; touch-action: pan-x pan-y; }
+.plan-cadre.grand::-webkit-scrollbar { display: none; }
+.plan-cadre.grand .plan-iso { width: 175%; max-width: none; }
