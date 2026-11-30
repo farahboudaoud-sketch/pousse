@@ -44,6 +44,8 @@ function journaliser(pid, type, note, date) { E.historique.unshift({ id: uid(), 
 const I = (() => {
   const p = {
     maison: '<path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>',
+    cube: '<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9Z"/><path d="M12 12 20 7.5M12 12 4 7.5M12 12v9"/>',
+    grille: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M4 12h16"/>',
     feuille: '<path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19c3-4 6-6.5 10-8.5"/>',
     porte: '<path d="M5 20h14"/><path d="M7 20V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v15"/><circle cx="14" cy="12.5" r=".8" fill="currentColor"/>',
     cloche: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',

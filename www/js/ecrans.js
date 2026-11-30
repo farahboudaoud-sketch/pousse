@@ -19,7 +19,7 @@ function afficher() {
   const [a, b, c] = parts;
   let ecran;
   if (!E.bienvenue) ecran = ecranBienvenue();
-  else if (!E.setupFait && a !== 'reglages') ecran = ecranSetup(true);
+  else if (!E.setupFait && a !== 'reglages') ecran = a === 'creer' || (!E.pieces.length && a !== 'setup') ? ecranCreer() : ecranSetup(true);
   else if (!a) ecran = ecranAccueil();
   else if (a === 'plantes') ecran = ecranPlantes();
   else if (a === 'appart') ecran = ecranAppart();
@@ -38,6 +38,7 @@ function afficher() {
   else if (a === 'setup') ecran = ecranSetup(false);
   else { location.hash = '#/'; return; }
   const app = $('#app');
+  document.body.dataset.fond = ecran.fond || '';
   app.innerHTML = ecran.html + (ecran.nav ? nav(ecran.nav) : '');
   if (ecran.init) ecran.init(app);
   if (!ecran.garderDefilement) window.scrollTo(0, 0);
@@ -222,7 +223,30 @@ function ecranBienvenue() {
     html: '<div class="ecran" style="text-align:center;padding-top:calc(var(--sat) + 40px)"><div style="border-radius:24px;overflow:hidden;box-shadow:var(--ombre);max-width:300px;margin:0 auto 26px;aspect-ratio:3/4"><img src="img/pieces/salon_jour.webp" style="width:100%;height:100%;object-fit:cover"></div>' +
       '<h1>Bienvenue dans Pousse</h1><p class="muted" style="margin:10px auto 26px;max-width:340px">Dessine ton appart, installe tes plantes dans chaque pièce, et laisse Pousse te dire quand les arroser, les nourrir et les rempoter.</p>' +
       '<button class="btn large" id="go">Créer mon appartement</button><button class="btn contour large" id="demo" style="margin-top:10px">Découvrir avec un appart de démo</button></div>',
-    init: r => { $('#go', r).onclick = () => { E.bienvenue = true; sauver(); location.hash = '#/setup'; afficher(); }; $('#demo', r).onclick = chargerDemo; }
+    init: r => { $('#go', r).onclick = () => { E.bienvenue = true; sauver(); location.hash = '#/creer'; afficher(); }; $('#demo', r).onclick = chargerDemo; }
+  };
+}
+
+/* ---------- Démarrage : combien de pièces ? ---------- */
+function ecranCreer() {
+  const n = S.nbPieces || 1;
+  const leg = ['', 'Un studio ou une seule pièce à vivre.', 'Une pièce de vie et une chambre, par exemple.', 'Salon, chambre et cuisine, par exemple.', 'Salon, chambre, cuisine et salle de bain. Tu pourras en ajouter d’autres juste après.'];
+  return {
+    html: '<div class="ecran creer"><button class="icone-btn creer-retour" id="retour" aria-label="Retour">' + I('retour') + '</button>' +
+      '<h1>Créer mon appartement</h1><p class="creer-question">Combien de pièces ?</p>' +
+      '<div class="creer-choix">' + [1, 2, 3, 4].map(k => '<button data-n="' + k + '" class="' + (k === n ? 'on' : '') + '" aria-pressed="' + (k === n) + '" aria-label="' + (k === 4 ? '4 pièces ou plus' : k + ' pièce' + (k > 1 ? 's' : '')) + '">' + (k === 4 ? '4+' : k) + '</button>').join('') + '</div>' +
+      '<div class="creer-image"><img src="img/creer-piece.webp" alt=""></div><p class="creer-legende">' + leg[n] + '</p>' +
+      '<button class="btn large" id="continuer">Continuer</button></div>',
+    fond: 'chaud',
+    init: r => {
+      $$('[data-n]', r).forEach(b => b.onclick = () => { S.nbPieces = +b.dataset.n; afficher(); });
+      $('#retour', r).onclick = () => { E.bienvenue = false; sauver(); location.hash = '#/'; afficher(); };
+      $('#continuer', r).onclick = () => {
+        if (!E.pieces.length) [['salon', n === 1 ? 'Pièce de vie' : 'Salon'], ['chambre', 'Chambre'], ['cuisine', 'Cuisine'], ['salle_de_bain', 'Salle de bain']].slice(0, n).forEach(([t, nom]) =>
+          E.pieces.push({ id: uid(), type: t, nom, orient: 'S', fenetre: t === 'salle_de_bain' ? 'petite' : 'grande', hum: null }));
+        PLAN.placerAuto(); sauver(); location.hash = '#/setup'; afficher();
+      };
+    }
   };
 }
 
@@ -303,28 +327,63 @@ function ecranAccueil() {
 }
 
 /* ---------- Mon appart ---------- */
+// Pièces de l'appart illustré (img/appart-illustre.webp, 1124 × 756 px) : [x, y, largeur, hauteur]
+const ILLU = { W: 1124, H: 756, zones: { chambre: [175, 36, 319, 255], salle_de_bain: [494, 20, 218, 264], cuisine: [712, 28, 372, 378], salon: [50, 291, 535, 413], entree: [585, 384, 403, 312] } };
+// L'illustration ne sert que si l'appart a exactement ces cinq pièces, une de chaque
+const illustrationPossible = () => E.pieces.length === 5 && E.pieces.map(p => p.type).sort().join() === 'chambre,cuisine,entree,salle_de_bain,salon';
+
 function ecranAppart() {
-  const nuit = S.nuit == null ? estNuit() : S.nuit;
   if (PLAN.placerAuto()) sauver();
+  const nuit = false;
   const sans = E.plantes.filter(p => !piece(p.piece));
-  let html = '<div class="ecran">' + entete('Mon appart', null, '<button class="icone-btn" id="nuit" aria-label="Jour ou nuit">' + I(nuit ? 'soleil' : 'lune') + '</button><a class="icone-btn" href="#/setup" aria-label="Modifier l’appart">' + I('crayon') + '</a>', E.pieces.length + ' pièce' + (E.pieces.length > 1 ? 's' : '') + ' · ' + E.plantes.length + ' plante' + (E.plantes.length > 1 ? 's' : ''));
-  if (E.pieces.length) html += '<div class="plan-boite"><div class="plan-cadre' + (nuit ? ' nuit' : '') + (S.planGrand ? ' grand' : '') + '">' + PLAN.svg({ nuit, points: true }) + '</div><button class="icone-btn zoom" id="zoom" aria-label="' + (S.planGrand ? 'Réduire le plan' : 'Agrandir le plan') + '">' + I(S.planGrand ? 'croix' : 'loupe') + '</button></div><p class="aide-glisser" style="margin-top:8px">' + I('main') + 'Glisse une plante d’une pièce à l’autre, touche une pièce pour y entrer.</p>';
-  html += '<div class="section"><h2>Les pièces</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">' + E.pieces.map(pc => {
+  const illu = illustrationPossible();
+  const vue = illu && S.appVue !== 'plan' ? 'illu' : 'plan';
+  const voirPlantes = S.appPlantes !== false;
+  const aArroser = p => L.prochainArrosage(p, especeDe(p), auj()) <= L.jour();
+  const nb = (n, mot) => n + ' ' + mot + (n > 1 ? 's' : '');
+  const pct = (v, t) => (v / t * 100).toFixed(2) + '%';
+  let html = '<div class="ecran">' +
+    '<div class="appart-haut"><div class="bulle-titre">' + I('maison') + '<h1>Mon appartement</h1></div><div class="boussole" role="img" aria-label="Boussole, le nord est en haut"><b>N</b><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M12 2 20 24 12 19 4 24Z" fill="currentColor"/></svg></div></div>' +
+    '<div class="bulle-stats"><div>' + I('porte') + '<div><b>' + E.pieces.length + '</b><span>pièce' + (E.pieces.length > 1 ? 's' : '') + '</span></div></div><i></i><div>' + I('feuille') + '<div><b>' + E.plantes.length + '</b><span>plante' + (E.plantes.length > 1 ? 's' : '') + '</span></div></div><i></i><div>' + I('goutte') + '<div><b>' + E.plantes.filter(aArroser).length + '</b><span>à arroser</span></div></div></div>';
+  if (!E.pieces.length) {
+    html += '<div class="carte vide" style="margin-top:16px"><p>Ton appart n’a pas encore de pièce.</p><a class="btn" href="#/setup" style="margin-top:12px">' + I('plus') + 'Ajouter une pièce</a></div>';
+  } else if (vue === 'illu') {
+    html += '<div class="illu-boite"><div class="illu-cadre' + (S.planGrand ? ' grand' : '') + '"><div class="illu"><img class="illu-img" src="img/appart-illustre.webp" alt="Mon appartement en 3D">';
+    E.pieces.forEach(pc => {
+      const [x, y, w, h] = ILLU.zones[pc.type];
+      html += '<a class="illu-zone" href="#/piece/' + pc.id + '" aria-label="' + esc(pc.nom) + ', ' + nb(E.plantes.filter(p => p.piece === pc.id).length, 'plante') + '" style="left:' + pct(x, ILLU.W) + ';top:' + pct(y, ILLU.H) + ';width:' + pct(w, ILLU.W) + ';height:' + pct(h, ILLU.H) + '"></a>';
+    });
+    if (voirPlantes) E.pieces.forEach(pc => {
+      const [x, y, w, h] = ILLU.zones[pc.type];
+      const ps = E.plantes.filter(p => p.piece === pc.id);
+      html += '<span class="illu-etiquette" style="left:' + pct(x + w / 2, ILLU.W) + ';top:' + pct(y + h * .4, ILLU.H) + '">' + esc(pc.nom) + ' · ' + ps.length + '</span>';
+      const cols = Math.min(ps.length, 4) || 1, rangs = Math.ceil(ps.length / cols);
+      ps.forEach((p, k) => {
+        const px = x + w * (.16 + .68 * ((k % cols) + .5) / cols), py = y + h * (.56 + .32 * (Math.floor(k / cols) + .5) / rangs);
+        const soif = aArroser(p);
+        html += '<a class="illu-plante' + (soif ? ' soif' : '') + '" href="#/plante/' + p.id + '" aria-label="' + esc(p.surnom) + (soif ? ', à arroser' : '') + '" style="left:' + pct(px, ILLU.W) + ';top:' + pct(py, ILLU.H) + '"><i class="point k' + evalPlante(p).k + '"></i></a>';
+      });
+    });
+    html += '</div></div><button class="icone-btn zoom" id="zoom" aria-label="' + (S.planGrand ? 'Réduire l’appart' : 'Agrandir l’appart') + '">' + I(S.planGrand ? 'croix' : 'loupe') + '</button></div>';
+  } else {
+    html += '<div class="plan-boite"><div class="plan-cadre' + (nuit ? ' nuit' : '') + (S.planGrand ? ' grand' : '') + '">' + PLAN.svg({ nuit, points: voirPlantes }) + '</div><button class="icone-btn zoom" id="zoom" aria-label="' + (S.planGrand ? 'Réduire le plan' : 'Agrandir le plan') + '">' + I(S.planGrand ? 'croix' : 'loupe') + '</button></div><p class="aide-glisser" style="margin-top:8px">' + I('main') + 'Glisse une plante d’une pièce à l’autre, touche une pièce pour y entrer.</p>';
+  }
+  if (E.pieces.length) html += '<div class="bascule">' + (illu ? '<button data-vue="illu" class="' + (vue === 'illu' ? 'on' : '') + '" aria-label="Appart illustré">' + I('cube') + '</button><button data-vue="plan" class="' + (vue === 'plan' ? 'on' : '') + '" aria-label="Plan de mon appart">' + I('grille') + '</button>' : '') + '<button id="voir-plantes" class="' + (voirPlantes ? 'on' : '') + '" aria-pressed="' + voirPlantes + '" aria-label="Afficher les plantes sur l’appart">' + I('feuille') + '</button></div>';
+  html += '<div class="tiroir"><div class="tiroir-haut"><h2>' + I('feuille') + 'Mes pièces</h2><a class="lien" href="#/setup">Modifier</a></div><div class="tiroir-liste">' + E.pieces.map(pc => {
     const ps = E.plantes.filter(p => p.piece === pc.id);
-    const soif = ps.filter(p => L.prochainArrosage(p, especeDe(p), auj()) <= L.jour()).length;
-    const mal = ps.filter(p => evalPlante(p).k === 2).length;
-    return '<a href="#/piece/' + pc.id + '" class="carte" style="padding:0;overflow:hidden;text-decoration:none;color:inherit"><div style="aspect-ratio:3/4;overflow:hidden;position:relative">' + scene(pc, false, nuit) + '</div><div style="padding:10px 12px"><h3>' + esc(pc.nom) + '</h3><p class="petit muted">' + (ps.length ? ps.length + ' plante' + (ps.length > 1 ? 's' : '') : 'Vide') + '</p><div class="infos-piece">' + (soif ? '<span class="pastille">' + I('goutte') + soif + '</span>' : '') + (mal ? '<span class="pastille terre">' + I('alerte') + mal + '</span>' : '') + '</div></div></a>';
-  }).join('') + '</div></div>';
+    const soif = ps.filter(aArroser).length;
+    return '<a class="tiroir-piece" href="#/piece/' + pc.id + '"><div class="vignette-scene">' + scene(pc, false, false) + '</div><b>' + esc(pc.nom) + '</b><span>' + (ps.length ? nb(ps.length, 'plante') : 'Vide') + '</span>' + (soif ? '<span class="soif">' + I('goutte') + soif + ' à arroser</span>' : '') + '</a>';
+  }).join('') + '<a class="tiroir-piece ajout" href="#/setup">' + I('plus') + '<span>Ajouter<br>une pièce</span></a></div></div>';
   if (sans.length) html += '<div class="section"><h2>Sans pièce</h2><div class="pile">' + sans.map(lignePlante).join('') + '</div></div>';
   return {
-    html: html + '</div>', nav: 'appart', garderDefilement: true,
+    html: html + '</div>', nav: 'appart', fond: 'chaud', garderDefilement: true,
     init: r => {
-      PLAN.animer(r, afficher);
-      $('#nuit', r).onclick = () => { S.nuit = !nuit; afficher(); };
-      const z = $('#zoom', r);
-      if (z) z.onclick = () => { S.planGrand = !S.planGrand; afficher(); const c = $('.plan-cadre'); if (S.planGrand && c) c.scrollLeft = (c.scrollWidth - c.clientWidth) / 2; };
-      const c = $('.plan-cadre', r);
-      if (c && S.planGrand && !c.dataset.centre) { c.scrollLeft = (c.scrollWidth - c.clientWidth) / 2; }
+      if (vue === 'plan') PLAN.animer(r, afficher);
+      $$('[data-vue]', r).forEach(b => b.onclick = () => { S.appVue = b.dataset.vue; afficher(); });
+      const vp = $('#voir-plantes', r); if (vp) vp.onclick = () => { S.appPlantes = !voirPlantes; afficher(); };
+      const z = $('#zoom', r); if (z) z.onclick = () => { S.planGrand = !S.planGrand; afficher(); };
+      const c = $('.plan-cadre, .illu-cadre', r);
+      if (c && S.planGrand) c.scrollLeft = (c.scrollWidth - c.clientWidth) / 2;
     }
   };
 }
