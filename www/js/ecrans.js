@@ -329,14 +329,23 @@ function ecranAccueil() {
 /* ---------- Mon appart ---------- */
 // Pièces de l'appart illustré (img/appart-illustre.webp, 1124 × 756 px) : [x, y, largeur, hauteur]
 const ILLU = { W: 1124, H: 756, zones: { chambre: [175, 36, 319, 255], salle_de_bain: [494, 20, 218, 264], cuisine: [712, 28, 372, 378], salon: [50, 291, 535, 413], entree: [585, 384, 403, 312] } };
-// L'illustration ne sert que si l'appart a exactement ces cinq pièces, une de chaque
-const illustrationPossible = () => E.pieces.length === 5 && E.pieces.map(p => p.type).sort().join() === 'chambre,cuisine,entree,salle_de_bain,salon';
+// Chaque pièce dessinée reçoit une pièce de l'appart du même type (la première libre) ; les autres restent « hors du dessin »
+function associationIllu() {
+  const libres = E.pieces.slice(), assoc = {};
+  Object.keys(ILLU.zones).forEach(t => {
+    let i = libres.findIndex(p => p.type === t);
+    if (i < 0 && t === 'chambre') i = libres.findIndex(p => p.type === 'bureau');
+    if (i >= 0) assoc[t] = libres.splice(i, 1)[0];
+  });
+  return { assoc, hors: libres };
+}
 
 function ecranAppart() {
   if (PLAN.placerAuto()) sauver();
   const nuit = false;
   const sans = E.plantes.filter(p => !piece(p.piece));
-  const illu = illustrationPossible();
+  const { assoc, hors } = associationIllu();
+  const illu = Object.keys(assoc).length >= 4;
   const vue = illu && S.appVue !== 'plan' ? 'illu' : 'plan';
   const voirPlantes = S.appPlantes !== false;
   const aArroser = p => L.prochainArrosage(p, especeDe(p), auj()) <= L.jour();
@@ -349,12 +358,12 @@ function ecranAppart() {
     html += '<div class="carte vide" style="margin-top:16px"><p>Ton appart n’a pas encore de pièce.</p><a class="btn" href="#/setup" style="margin-top:12px">' + I('plus') + 'Ajouter une pièce</a></div>';
   } else if (vue === 'illu') {
     html += '<div class="illu-boite"><div class="illu-cadre' + (S.planGrand ? ' grand' : '') + '"><div class="illu"><img class="illu-img" src="img/appart-illustre.webp" alt="Mon appartement en 3D">';
-    E.pieces.forEach(pc => {
-      const [x, y, w, h] = ILLU.zones[pc.type];
+    Object.keys(assoc).forEach(t => {
+      const pc = assoc[t], [x, y, w, h] = ILLU.zones[t];
       html += '<a class="illu-zone" href="#/piece/' + pc.id + '" aria-label="' + esc(pc.nom) + ', ' + nb(E.plantes.filter(p => p.piece === pc.id).length, 'plante') + '" style="left:' + pct(x, ILLU.W) + ';top:' + pct(y, ILLU.H) + ';width:' + pct(w, ILLU.W) + ';height:' + pct(h, ILLU.H) + '"></a>';
     });
-    if (voirPlantes) E.pieces.forEach(pc => {
-      const [x, y, w, h] = ILLU.zones[pc.type];
+    if (voirPlantes) Object.keys(assoc).forEach(t => {
+      const pc = assoc[t], [x, y, w, h] = ILLU.zones[t];
       const ps = E.plantes.filter(p => p.piece === pc.id);
       html += '<span class="illu-etiquette" style="left:' + pct(x + w / 2, ILLU.W) + ';top:' + pct(y + h * .4, ILLU.H) + '">' + esc(pc.nom) + ' · ' + ps.length + '</span>';
       const cols = Math.min(ps.length, 4) || 1, rangs = Math.ceil(ps.length / cols);
@@ -365,6 +374,7 @@ function ecranAppart() {
       });
     });
     html += '</div></div><button class="icone-btn zoom" id="zoom" aria-label="' + (S.planGrand ? 'Réduire l’appart' : 'Agrandir l’appart') + '">' + I(S.planGrand ? 'croix' : 'loupe') + '</button></div>';
+    if (hors.length) html += '<p class="illu-hors">Aussi chez toi :' + hors.map(pc => '<a href="#/piece/' + pc.id + '">' + esc(pc.nom) + '</a>').join('') + '</p>';
   } else {
     html += '<div class="plan-boite"><div class="plan-cadre' + (nuit ? ' nuit' : '') + (S.planGrand ? ' grand' : '') + '">' + PLAN.svg({ nuit, points: voirPlantes }) + '</div><button class="icone-btn zoom" id="zoom" aria-label="' + (S.planGrand ? 'Réduire le plan' : 'Agrandir le plan') + '">' + I(S.planGrand ? 'croix' : 'loupe') + '</button></div><p class="aide-glisser" style="margin-top:8px">' + I('main') + 'Glisse une plante d’une pièce à l’autre, touche une pièce pour y entrer.</p>';
   }
