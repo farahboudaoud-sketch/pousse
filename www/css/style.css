@@ -304,8 +304,9 @@ h1, h2, h3 { font-family: var(--titre); color: #26331F; }
 .dem-logo { height: 11.5vh; height: 11.5dvh; width: auto; }
 .dem-titre { font-family: var(--serif); font-weight: 600; font-size: min(15.4vw, 7.4vh); line-height: 1; color: #3F5A2E; margin-top: -1.6vh; letter-spacing: -0.01em; }
 .dem-slogan { margin-top: 7.8vh; font-size: min(4.6vw, 2.25vh); line-height: 1.45; color: #3B3A30; font-weight: 500; }
-.dem-btn { position: absolute; left: 50%; transform: translateX(-50%); top: 86.4%; width: 54%; height: 7.6%; min-height: 50px; border: 0; border-radius: 999px; background: #4A5E2F; color: #FBF5E8; font-family: var(--titre); font-weight: 800; font-size: min(5.2vw, 2.6vh); box-shadow: 0 8px 18px rgba(40,50,20,.28); cursor: pointer; }
-.dem-demo { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--sab) + 1.2%); border: 0; background: rgba(251,245,232,.72); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 13px; color: #4A4A3C; cursor: pointer; white-space: nowrap; }
+.dem-bas { position: absolute; left: 0; right: 0; bottom: calc(var(--sab) + 1.4vh); display: flex; flex-direction: column; align-items: center; gap: 1.4vh; }
+.dem-btn { width: 54%; min-width: 190px; height: 7.6vh; min-height: 50px; max-height: 64px; border: 0; border-radius: 999px; background: #4A5E2F; color: #FBF5E8; font-family: var(--titre); font-weight: 800; font-size: min(5.2vw, 2.6vh); box-shadow: 0 8px 18px rgba(40,50,20,.28); cursor: pointer; }
+.dem-demo { border: 0; background: rgba(251,245,232,.78); border-radius: 999px; padding: 7px 14px; font: inherit; font-size: 13px; color: #4A4A3C; cursor: pointer; white-space: nowrap; }
 
 /* Créer mon appartement */
 .creer { display: flex; flex-direction: column; align-items: center; text-align: center; min-height: 100vh; padding-bottom: calc(var(--sab) + 26px); }

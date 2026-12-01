@@ -92,7 +92,7 @@ function ecranBienvenue() {
   return {
     html: '<div class="demarrage">' +
       '<div class="dem-centre"><img class="dem-logo" src="img/pousse-logo.webp" alt=""><h1 class="dem-titre">Pousse</h1><p class="dem-slogan">Prenez soin de vos plantes,<br>faites grandir votre intérieur.</p></div>' +
-      '<button class="dem-btn" id="go">Commencer</button><button class="dem-demo" id="demo">Découvrir avec un appart de démo</button></div>',
+      '<div class="dem-bas"><button class="dem-btn" id="go">Commencer</button><button class="dem-demo" id="demo">Découvrir avec un appart de démo</button></div></div>',
     fond: 'demarrage',
     init: r => { $('#go', r).onclick = () => { E.bienvenue = true; sauver(); location.hash = '#/creer'; afficher(); }; $('#demo', r).onclick = chargerDemo; }
   };
