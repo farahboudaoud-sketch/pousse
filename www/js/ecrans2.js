@@ -102,7 +102,7 @@ function ecranBienvenue() {
 const LOGEMENTS = {
   studio: { n: 'Studio', img: 't1', pieces: [['salon', 'Pièce de vie'], ['cuisine', 'Coin cuisine'], ['salle_de_bain', 'Salle de bain'], ['entree', 'Entrée']] },
   t2: { n: 'T2', img: 't2', pieces: [['salon', 'Salon'], ['chambre', 'Chambre'], ['cuisine', 'Cuisine'], ['salle_de_bain', 'Salle de bain'], ['entree', 'Entrée']] },
-  t3: { n: 'T3', img: 't4', pieces: [['salon', 'Salon'], ['chambre', 'Chambre'], ['chambre', 'Chambre 2'], ['cuisine', 'Cuisine'], ['salle_de_bain', 'Salle de bain'], ['entree', 'Entrée']] },
+  t3: { n: 'T3', img: 't3', pieces: [['salon', 'Salon'], ['chambre', 'Chambre'], ['chambre', 'Chambre 2'], ['cuisine', 'Cuisine'], ['salle_de_bain', 'Salle de bain'], ['entree', 'Entrée']] },
   t4: { n: 'T4', img: 't4', pieces: [['salon', 'Salon'], ['chambre', 'Chambre'], ['chambre', 'Chambre 2'], ['chambre', 'Chambre 3'], ['cuisine', 'Cuisine'], ['salle_de_bain', 'Salle de bain'], ['entree', 'Entrée']] },
   t5: { n: 'T5', img: 't5', pieces: [['salon', 'Salon'], ['chambre', 'Chambre'], ['chambre', 'Chambre 2'], ['chambre', 'Chambre 3'], ['chambre', 'Chambre 4'], ['cuisine', 'Cuisine'], ['salle_de_bain', 'Salle de bain'], ['entree', 'Entrée']] }
 };
@@ -115,7 +115,7 @@ function ecranCreer() {
       '<p class="creer-question">Quel est ton logement ?</p>' +
       '<div class="creer-choix">' + Object.keys(LOGEMENTS).map(t => '<button data-t="' + t + '" class="' + (t === k ? 'on' : '') + '" aria-pressed="' + (t === k) + '">' + LOGEMENTS[t].n + '</button>').join('') + '</div>' +
       '<div class="creer-image"><img src="img/appart-' + lg.img + '.webp" alt=""></div>' +
-      '<p class="creer-legende">' + liste.map((x, i) => i ? x.toLowerCase() : x).slice(0, -1).join(', ') + ' et ' + liste[liste.length - 1].toLowerCase() + '.' + (k === 't3' ? '<br><span class="petit">En attendant un dessin de T3, ton appart s’affiche sur celui du T4 : une chambre restera vide.</span>' : '') + '<br><span class="petit">Tu pourras ajouter, renommer ou retirer des pièces juste après.</span></p>' +
+      '<p class="creer-legende">' + liste.map((x, i) => i ? x.toLowerCase() : x).slice(0, -1).join(', ') + ' et ' + liste[liste.length - 1].toLowerCase() + '.' + '<br><span class="petit">Tu pourras ajouter, renommer ou retirer des pièces juste après.</span></p>' +
       '<button class="btn grand-btn" id="continuer">Continuer</button></div>',
     init: r => {
       $$('[data-t]', r).forEach(b => b.onclick = () => { S.logement = b.dataset.t; afficher(); });
