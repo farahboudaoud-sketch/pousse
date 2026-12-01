@@ -29,7 +29,7 @@ const IC = (() => {
 
 /* ---------- Barre du bas ---------- */
 function nav(actif) {
-  const l = [['', 'maison', 'Accueil', 'accueil'], ['appart', 'plan', 'Appartement', 'appart'], ['plantes', 'feuille', 'Plantes', 'plantes'], ['profil', 'profil', 'Profil', 'profil']];
+  const l = [['', 'maison', 'Accueil', 'accueil'], ['plantes', 'feuille', 'Plantes', 'plantes'], ['appart', 'plan', 'Appartement', 'appart'], ['profil', 'profil', 'Profil', 'profil']];
   return '<nav class="nav">' + l.map(([h, ic, t, k]) => '<a href="#/' + h + '" class="' + (actif === k ? 'actif' : '') + '" data-ic="' + ic + '">' + I(ic) + '<span>' + t + '</span></a>').join('') + '</nav>';
 }
 
@@ -146,12 +146,10 @@ function ecranAccueil() {
 
 /* ---------- Appartement illustré (partagé avec Personnaliser) ---------- */
 const STYLES = [['dore', 'Lumière dorée', ''], ['matin', 'Matin frais', 'saturate(.82) brightness(1.06) hue-rotate(-12deg)'], ['apres', 'Fin d’après-midi', 'sepia(.28) saturate(1.18) brightness(.98)'], ['soir', 'Soirée cosy', 'brightness(.8) saturate(.92) sepia(.2) hue-rotate(-8deg)']];
-const MURS = [null, '#55734A', '#6F8C5C', '#86A071', '#9DB28A', '#C9B08A', '#D8C29E', '#E6D8BC', '#F1E8D6'];
 const filtreStyle = k => (STYLES.find(s => s[0] === k) || STYLES[0])[2];
-function deco() { return Object.assign({ style: 'dore', mur: null }, E.deco || {}); }
+function deco() { return { style: (E.deco && E.deco.style) || 'dore' }; }
 function peinture(il, d) {
-  return '<div class="illu-peinte" style="' + (filtreStyle(d.style) ? 'filter:' + filtreStyle(d.style) : '') + '"><img class="illu-img" src="' + il.img + '" alt="Mon appartement">' +
-    (d.mur ? '<i class="murs" style="background:' + d.mur + ';-webkit-mask-image:url(img/murs-' + il.k + '.webp);mask-image:url(img/murs-' + il.k + '.webp)"></i>' : '') + '</div>';
+  return '<div class="illu-peinte" style="' + (filtreStyle(d.style) ? 'filter:' + filtreStyle(d.style) : '') + '"><img class="illu-img" src="' + il.img + '" alt="Mon appartement"></div>';
 }
 
 function ecranAppart() {
@@ -159,7 +157,7 @@ function ecranAppart() {
   const sans = E.plantes.filter(p => !piece(p.piece));
   const { il, assoc, hors } = associationIllu();
   const illu = assoc.length >= Math.min(3, E.pieces.length) && assoc.length * 2 >= E.pieces.length;
-  const vue = illu && S.appVue !== 'plan' ? 'illu' : 'plan';
+  const vue = illu ? 'illu' : 'plan';
   const voirPlantes = S.appPlantes !== false;
   const pct = (v, t) => (v / t * 100).toFixed(2) + '%';
   const soifs = E.plantes.filter(aSoif).length;
@@ -167,7 +165,6 @@ function ecranAppart() {
     '<div class="appart-haut"><div class="bulle bulle-titre">' + I('maison') + '<h1>Mon appartement</h1></div>' +
     '<div class="bulle bulle-stats"><div>' + I('porte') + '<p><b>' + E.pieces.length + '</b><span>pièce' + (E.pieces.length > 1 ? 's' : '') + '</span></p></div><i></i><div>' + I('feuille') + '<p><b>' + E.plantes.length + '</b><span>plante' + (E.plantes.length > 1 ? 's' : '') + '</span></p></div><i></i><div>' + I('goutte') + '<p><b>' + soifs + '</b><span>à arroser</span></p></div></div></div>';
   const outils = '<div class="appart-outils"><div class="boussole" role="img" aria-label="Boussole : le nord est en haut"><b>N</b><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M12 2 20 24 12 19 4 24Z" fill="currentColor"/></svg></div>' +
-    (illu ? '<button data-vue="plan" class="outil' + (vue === 'plan' ? ' on' : '') + '" aria-label="Plan">' + I('grille') + '</button><button data-vue="illu" class="outil' + (vue === 'illu' ? ' on' : '') + '" aria-label="Vue illustrée">' + I('cube') + '</button>' : '') +
     '<button id="voir-plantes" class="outil' + (voirPlantes ? ' on' : '') + '" aria-pressed="' + voirPlantes + '" aria-label="Afficher les plantes">' + I('feuille') + '</button>' +
     (illu ? '<a class="outil" href="#/personnaliser" aria-label="Personnaliser mon appartement">' + I('image') + '</a>' : '') + '</div>';
   if (!E.pieces.length) {
@@ -202,7 +199,6 @@ function ecranAppart() {
     html: html + '</div>', nav: 'appart', garderDefilement: true,
     init: r => {
       if (vue === 'plan') PLAN.animer(r, afficher);
-      $$('[data-vue]', r).forEach(b => b.onclick = () => { S.appVue = b.dataset.vue; afficher(); });
       const vp = $('#voir-plantes', r); if (vp) vp.onclick = () => { S.appPlantes = !voirPlantes; afficher(); };
     }
   };
@@ -218,14 +214,12 @@ function ecranPersonnaliser() {
     '<div class="perso-apercu"><div class="illu">' + peinture(il, d) + '</div></div>' +
     '<h2 class="perso-titre">Style</h2><div class="perso-styles">' + STYLES.map(([k, t, f], i) => (i ? fleche : '') + '<button class="style-tuile' + (d.style === k ? ' on' : '') + '" data-style="' + k + '" aria-label="' + t + '"><span class="style-rond"><img src="img/pieces/salon_jour.webp" alt="" style="' + (f ? 'filter:' + f : '') + '"></span></button>').join('') + '</div>' +
     '<p class="perso-nom">' + (STYLES.find(s => s[0] === d.style) || STYLES[0])[1] + '</p>' +
-    '<h2 class="perso-titre petit-titre">Couleur des murs</h2><div class="perso-murs">' + MURS.map((c, i) => '<button class="mur' + ((d.mur || null) === c ? ' on' : '') + '" data-mur="' + (c || '') + '" style="background:' + (c || '#3E5634') + '" aria-label="' + (c ? 'Couleur ' + (i + 1) : 'Vert forêt d’origine') + '"></button>').join('') + '</div>' +
     '<button class="btn grand-btn" id="appliquer">Appliquer</button></div>';
   return {
     html,
     init: r => {
       $$('[data-style]', r).forEach(b => b.onclick = () => { d.style = b.dataset.style; afficher(); });
-      $$('[data-mur]', r).forEach(b => b.onclick = () => { d.mur = b.dataset.mur || null; afficher(); });
-      $('#appliquer', r).onclick = () => { E.deco = { style: d.style, mur: d.mur }; S.deco = null; sauver(); location.hash = '#/appart'; toast('Ton appartement a changé de style'); };
+      $('#appliquer', r).onclick = () => { E.deco = { style: d.style }; S.deco = null; sauver(); location.hash = '#/appart'; toast('Ton appartement a changé de style'); };
       $('[data-retour]', r).addEventListener('click', () => { S.deco = null; });
     }
   };
