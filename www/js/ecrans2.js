@@ -29,8 +29,8 @@ const IC = (() => {
 
 /* ---------- Barre du bas ---------- */
 function nav(actif) {
-  const l = [['', 'maison', 'Accueil', 'accueil'], ['plantes', 'feuille', 'Plantes', 'plantes'], ['appart', 'plan', 'Appartement', 'appart'], ['profil', 'profil', 'Profil', 'profil']];
-  return '<nav class="nav">' + l.map(([h, ic, t, k]) => '<a href="#/' + h + '" class="' + (actif === k ? 'actif' : '') + '" data-ic="' + ic + '">' + I(ic) + '<span>' + t + '</span></a>').join('') + '</nav>';
+  const l = [['', 'maison', 'Accueil', 'accueil'], ['plantes', 'monstera', 'Plantes', 'plantes'], ['appart', 'canape', 'Chez moi', 'appart'], ['profil', 'profil', 'Profil', 'profil']];
+  return '<nav class="nav">' + l.map(([h, ic, t, k]) => '<a href="#/' + h + '" class="' + (actif === k ? 'actif' : '') + '" data-ic="' + ic + '">' + (ic === 'monstera' ? '<i class="ic-monstera" aria-hidden="true"></i>' : I(ic)) + '<span>' + t + '</span></a>').join('') + '</nav>';
 }
 
 /* ---------- Petits morceaux partagés ---------- */
@@ -110,7 +110,7 @@ function ecranCreer() {
   const k = S.logement || 't2', lg = LOGEMENTS[k];
   const liste = lg.pieces.map(x => x[1]);
   return {
-    html: '<div class="ecran creer">' + enTete('Créer mon appartement', null) +
+    html: '<div class="ecran creer">' + enTete('Créer mon chez-moi', null) +
       '<button class="creer-retour" id="retour" aria-label="Retour">' + I('retour') + '</button>' +
       '<p class="creer-question">Quel est ton logement ?</p>' +
       '<div class="creer-choix">' + Object.keys(LOGEMENTS).map(t => '<button data-t="' + t + '" class="' + (t === k ? 'on' : '') + '" aria-pressed="' + (t === k) + '">' + LOGEMENTS[t].n + '</button>').join('') + '</div>' +
@@ -162,11 +162,11 @@ function ecranAppart() {
   const pct = (v, t) => (v / t * 100).toFixed(2) + '%';
   const soifs = E.plantes.filter(aSoif).length;
   let html = '<div class="ecran appart">' +
-    '<div class="appart-haut"><div class="bulle bulle-titre">' + I('maison') + '<h1>Mon appartement</h1></div>' +
+    '<div class="appart-haut"><div class="bulle bulle-titre">' + I('maison') + '<h1>Chez moi</h1></div>' +
     '<div class="bulle bulle-stats"><div>' + I('porte') + '<p><b>' + E.pieces.length + '</b><span>pièce' + (E.pieces.length > 1 ? 's' : '') + '</span></p></div><i></i><div>' + I('feuille') + '<p><b>' + E.plantes.length + '</b><span>plante' + (E.plantes.length > 1 ? 's' : '') + '</span></p></div><i></i><div>' + I('goutte') + '<p><b>' + soifs + '</b><span>à arroser</span></p></div></div></div>';
   const outils = '<div class="appart-outils"><div class="boussole" role="img" aria-label="Boussole : le nord est en haut"><b>N</b><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M12 2 20 24 12 19 4 24Z" fill="currentColor"/></svg></div>' +
     '<button id="voir-plantes" class="outil' + (voirPlantes ? ' on' : '') + '" aria-pressed="' + voirPlantes + '" aria-label="Afficher les plantes">' + I('feuille') + '</button>' +
-    (illu ? '<a class="outil" href="#/personnaliser" aria-label="Personnaliser mon appartement">' + I('image') + '</a>' : '') + '</div>';
+    (illu ? '<a class="outil" href="#/personnaliser" aria-label="Personnaliser mon intérieur">' + I('image') + '</a>' : '') + '</div>';
   if (!E.pieces.length) {
     html += '<div class="carte vide" style="margin-top:16px"><p>Ton appart n’a pas encore de pièce.</p><a class="btn" href="#/setup" style="margin-top:12px">' + I('plus') + 'Ajouter une pièce</a></div>';
   } else if (vue === 'illu') {
@@ -210,7 +210,7 @@ function ecranPersonnaliser() {
   const d = S.deco;
   const { il } = associationIllu();
   const fleche = '<svg class="style-fleche" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l6 5-6 5Z" fill="currentColor"/></svg>';
-  const html = '<div class="ecran perso">' + enTete('Personnaliser mon appartement', '#/appart') +
+  const html = '<div class="ecran perso">' + enTete('Personnaliser mon intérieur', '#/appart') +
     '<div class="perso-apercu"><div class="illu">' + peinture(il, d) + '</div></div>' +
     '<h2 class="perso-titre">Style</h2><div class="perso-styles">' + STYLES.map(([k, t, f], i) => (i ? fleche : '') + '<button class="style-tuile' + (d.style === k ? ' on' : '') + '" data-style="' + k + '" aria-label="' + t + '"><span class="style-rond"><img src="img/pieces/salon_jour.webp" alt="" style="' + (f ? 'filter:' + f : '') + '"></span></button>').join('') + '</div>' +
     '<p class="perso-nom">' + (STYLES.find(s => s[0] === d.style) || STYLES[0])[1] + '</p>' +
@@ -219,7 +219,7 @@ function ecranPersonnaliser() {
     html,
     init: r => {
       $$('[data-style]', r).forEach(b => b.onclick = () => { d.style = b.dataset.style; afficher(); });
-      $('#appliquer', r).onclick = () => { E.deco = { style: d.style }; S.deco = null; sauver(); location.hash = '#/appart'; toast('Ton appartement a changé de style'); };
+      $('#appliquer', r).onclick = () => { E.deco = { style: d.style }; S.deco = null; sauver(); location.hash = '#/appart'; toast('Ton intérieur a changé d’ambiance'); };
       $('[data-retour]', r).addEventListener('click', () => { S.deco = null; });
     }
   };
@@ -401,7 +401,7 @@ function ecranReglages() {
     '<div class="carte-reglages">' +
     ligne('cle', 'Clé Pl@ntNet', R.plantnet ? 'La mienne' : cleIntegree ? 'Intégrée' : 'À ajouter', 'id="cle"') +
     ligne('sauvegarde', 'Sauvegarde', 'Exporter', 'id="sauve"') +
-    ligne('appart', 'Mon appartement', E.pieces.length ? pluriel(E.pieces.length, 'pièce') : '', 'id="appart"') +
+    ligne('appart', 'Mes pièces', E.pieces.length ? pluriel(E.pieces.length, 'pièce') : '', 'id="appart"') +
     ligne('demo', 'Appart de démo', 'Charger', 'id="demo"') +
     (E.especesPerso.length ? ligne('feuille', 'Mes fiches à la main', String(E.especesPerso.length), 'id="fiches"') : '') + '</div>' +
     '<div class="carte-reglages"><button class="reglage danger" id="raz"><span class="reg-ic">' + IC('effacer') + '</span><span class="reg-t">Tout effacer</span>' + I('chevron') + '</button></div>' +

@@ -229,7 +229,7 @@ function ecranSetup(premiere) {
       '<p class="petit muted" style="margin-top:12px;display:flex;align-items:center;gap:8px">' + jauge(l) + ' ' + L.LUMIERES_LONG[l] + ' près de la fenêtre</p></div></div>';
   };
   return {
-    html: '<div class="ecran">' + (premiere ? '<div class="etapes"><i class="on"></i><i></i></div>' : '') + entete('Mon appartement', premiere ? null : '#/appart', null, premiere ? 'Ajoute tes pièces et dis-moi où sont les fenêtres : c’est ce qui décide de la lumière.' : 'Pièces, fenêtres et humidité') +
+    html: '<div class="ecran">' + (premiere ? '<div class="etapes"><i class="on"></i><i></i></div>' : '') + entete('Mes pièces', premiere ? null : '#/appart', null, premiere ? 'Ajoute tes pièces et dis-moi où sont les fenêtres : c’est ce qui décide de la lumière.' : 'Pièces, fenêtres et humidité') +
       '<h3 style="margin-bottom:8px">Ajouter une pièce</h3><div class="types">' + types.map(t => '<button class="type-btn" data-type="' + t + '"><img src="img/pieces/' + L.DECORS[L.TYPES_PIECES[t].decor].img + '_jour.webp" alt=""><span>' + L.TYPES_PIECES[t].n + '</span></button>').join('') + '</div>' +
       (E.pieces.length ? '<div class="section"><h2>Le plan</h2><p class="petit muted" style="margin:-4px 0 10px">Fais glisser les pièces pour les placer comme chez toi, et tire le rond vert pour les agrandir. Le trait bleu, c’est la fenêtre.</p>' + PLAN.editeur() + '</div>' : '') +
       '<div class="section"><h2>' + (E.pieces.length ? E.pieces.length + ' pièce' + (E.pieces.length > 1 ? 's' : '') : 'Aucune pièce pour l’instant') + '</h2><div class="pile" id="liste">' + E.pieces.map(carte).join('') + '</div></div>' +

@@ -83,6 +83,7 @@ const I = (() => {
     horloge: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     copier: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.3"/>',
+    canape: '<path d="M5.5 11V8.6A2.6 2.6 0 0 1 8.1 6h7.8a2.6 2.6 0 0 1 2.6 2.6V11"/><path d="M3.2 12.2a1.7 1.7 0 0 1 3.4 0v2.3h10.8v-2.3a1.7 1.7 0 0 1 3.4 0v4.8a1.2 1.2 0 0 1-1.2 1.2H4.4A1.2 1.2 0 0 1 3.2 17Z"/><path d="M5.5 18.2v1.6M18.5 18.2v1.6"/>',
     points: '<circle cx="6" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18" cy="12" r="1.3" fill="currentColor"/>',
     image: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 4"/>'
   };

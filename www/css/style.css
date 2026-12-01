@@ -225,12 +225,6 @@ a.resultat, a.raccourci, a.carte { color: inherit; text-decoration: none; }
 /* Intro : une pousse qui sort de terre */
 #intro { position: fixed; inset: 0; z-index: 100; background: var(--fond); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; transition: opacity .5s ease; }
 #intro.out { opacity: 0; pointer-events: none; }
-#intro svg { width: 150px; height: 150px; overflow: visible; }
-#intro .tige { stroke-dasharray: 120; stroke-dashoffset: 120; animation: trace .7s ease-out .25s forwards; }
-#intro .f1, #intro .f2 { transform: scale(0); animation: ouvre .55s cubic-bezier(.3,1.5,.5,1) forwards; }
-#intro .f1 { transform-origin: 75px 70px; animation-delay: .8s; }
-#intro .f2 { transform-origin: 75px 62px; animation-delay: 1s; }
-#intro .nom { font-family: var(--titre); font-weight: 800; font-size: 30px; color: var(--foret); opacity: 0; animation: apparait .5s ease 1.3s forwards; }
 @keyframes trace { to { stroke-dashoffset: 0; } }
 @keyframes ouvre { to { transform: scale(1); } }
 @keyframes apparait { to { opacity: 1; } }
@@ -274,9 +268,10 @@ h1, h2, h3 { font-family: var(--titre); color: #26331F; }
 .carte { background: var(--carte); border-radius: 20px; box-shadow: var(--ombre); }
 
 /* Intro */
-#intro { background: #F4E8CF url(../img/demarrage.webp) center / cover no-repeat; gap: 0; }
-#intro img { width: 104px; height: auto; transform: scale(.4); opacity: 0; animation: introLogo .7s cubic-bezier(.3,1.4,.5,1) .15s forwards; }
-#intro .nom { font-family: var(--serif); font-weight: 600; font-size: 58px; color: #3F5A2E; margin-top: 4px; animation: apparait .5s ease .6s forwards; }
+#intro { display: block; background: #F4E8CF url(../img/demarrage.webp) center / cover no-repeat; }
+#intro img { transform: scale(.4); opacity: 0; animation: introLogo .7s cubic-bezier(.3,1.4,.5,1) .15s forwards; }
+#intro .nom { opacity: 0; animation: apparait .5s ease .55s forwards; }
+#intro .dem-slogan { opacity: 0; animation: apparait .5s ease .8s forwards; }
 @keyframes introLogo { to { transform: scale(1); opacity: 1; } }
 
 /* En-têtes */
@@ -299,8 +294,9 @@ h1, h2, h3 { font-family: var(--titre); color: #26331F; }
 .nav a { gap: 0; font-size: 10.5px; line-height: 1.2; color: rgba(244,232,207,.62); font-weight: 500; padding: 4px 0 3px; }
 .nav a svg { width: 21px; height: 21px; stroke-width: 1.8; }
 .nav a.actif { color: #FBF5E8; font-weight: 800; }
-.nav a.actif[data-ic="maison"] svg, .nav a.actif[data-ic="profil"] svg, .nav a.actif[data-ic="feuille"] svg { fill: currentColor; }
-.nav a.actif[data-ic="plan"] svg { stroke-width: 2.3; }
+.nav a.actif[data-ic="maison"] svg, .nav a.actif[data-ic="profil"] svg { fill: currentColor; }
+.nav a.actif[data-ic="canape"] svg { stroke-width: 2.3; }
+.ic-monstera { display: block; width: 22px; height: 22px; background: currentColor; -webkit-mask: url(../img/icone-monstera.png) center / contain no-repeat; mask: url(../img/icone-monstera.png) center / contain no-repeat; }
 
 /* Démarrage */
 .demarrage { position: relative; height: 100vh; height: 100dvh; overflow: hidden; text-align: center; }
@@ -406,9 +402,9 @@ button.avatar { border: 0; padding: 0; cursor: pointer; position: relative; }
 .illu-zone { position: absolute; border-radius: 10px; }
 .illu-zone:active { background: rgba(255,250,230,.3); }
 .illu-plante { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; display: flex; align-items: center; justify-content: center; }
-.illu-plante .point { width: 13px; height: 13px; box-shadow: 0 0 0 2.5px rgba(251,245,232,.96), 0 2px 5px rgba(0,0,0,.3); }
+.illu-plante .point { width: 8px; height: 8px; box-shadow: 0 0 0 1.6px rgba(251,245,232,.96), 0 1px 3px rgba(0,0,0,.3); }
 .illu-plante.soif .point { animation: pouls 1.6s ease-in-out infinite; }
-@keyframes pouls { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 2.5px rgba(251,245,232,.96), 0 2px 5px rgba(0,0,0,.3); } 50% { transform: scale(1.3); box-shadow: 0 0 0 2.5px rgba(251,245,232,.96), 0 0 0 9px rgba(229,154,58,.25); } }
+@keyframes pouls { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 1.6px rgba(251,245,232,.96), 0 1px 3px rgba(0,0,0,.3); } 50% { transform: scale(1.3); box-shadow: 0 0 0 1.6px rgba(251,245,232,.96), 0 0 0 6px rgba(229,154,58,.25); } }
 .appart-outils { position: absolute; right: 8px; top: 8px; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .boussole { width: 46px; height: 46px; border-radius: 50%; border: 2px solid #4F6B45; background: rgba(251,245,232,.9); color: #3E5A34; display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 6px; box-shadow: 0 4px 12px rgba(80,75,40,.14); }
 .boussole b { font-family: var(--titre); font-size: 10px; line-height: 1; margin-bottom: 1px; }
