@@ -330,8 +330,19 @@ h1, h2, h3 { font-family: var(--titre); color: #26331F; }
 .accueil { padding-top: calc(var(--sat) + 22px); }
 .acc-haut { display: flex; align-items: center; justify-content: space-between; }
 .avatar { width: 58px; height: 58px; border-radius: 50%; flex-shrink: 0; }
-.avatar.vide { background: radial-gradient(circle at 50% 40%, #F7EEDC, #EADFC6); box-shadow: inset 0 0 0 2.5px #CDBE9C, 0 2px 6px rgba(80,70,40,.12); }
-.avatar.grand { width: 84px; height: 84px; }
+.avatar.vide { background: radial-gradient(circle at 50% 42%, #E4E0C2, #D3CDA8); box-shadow: inset 0 0 0 2.5px #55603A, 0 3px 8px rgba(80,70,40,.18); display: flex; align-items: center; justify-content: center; }
+.avatar.vide .avatar-feuille { width: 54%; height: auto; filter: drop-shadow(0 2px 2px rgba(60,70,30,.2)); }
+.avatar.grand { width: 90px; height: 90px; }
+button.avatar { border: 0; padding: 0; cursor: pointer; position: relative; }
+.avatar.choisi { background: none; box-shadow: 0 3px 8px rgba(80,70,40,.18); }
+.avatar.choisi img { width: 100%; height: 100%; border-radius: 50%; display: block; }
+.avatar-plus { position: absolute; right: -2px; bottom: -2px; width: 22px; height: 22px; border-radius: 50%; background: #4A5E2F; color: #FBF5E8; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #FBF5E8; }
+.avatar-plus svg { width: 14px; height: 14px; stroke-width: 2.6; }
+.avatar.grand .avatar-plus { width: 28px; height: 28px; }
+.grille-avatars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.grille-avatars button { border: 0; padding: 0; background: none; border-radius: 50%; aspect-ratio: 1; cursor: pointer; transition: transform .15s; }
+.grille-avatars img { width: 100%; height: 100%; display: block; border-radius: 50%; }
+.grille-avatars button.on { box-shadow: 0 0 0 3px #F7EEDB, 0 0 0 6px #4A5E2F; transform: scale(1.04); }
 .cloche { position: relative; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; color: #26331F; }
 .cloche svg { width: 30px; height: 30px; stroke-width: 1.8; }
 .cloche .badge { position: absolute; top: 4px; right: 4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #D9694F; color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #FBF5E8; }

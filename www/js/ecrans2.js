@@ -44,7 +44,17 @@ function cartePlante(p) {
   const [t, c] = etatPlante(p);
   return '<a class="carte-plante" href="#/plante/' + p.id + '"><span class="cp-image"><img src="' + imgPlante(p) + '" alt=""></span><b>' + esc(p.surnom) + '</b><span class="cp-etat"><i class="pt ' + c + '"></i>' + t + '</span></a>';
 }
-const avatarVide = cls => '<div class="avatar vide' + (cls ? ' ' + cls : '') + '" role="img" aria-label="Photo de profil à venir"></div>';
+const NB_AVATARS = 10;
+const avatarVide = cls => E.avatar
+  ? '<button class="avatar choisi' + (cls ? ' ' + cls : '') + '" data-avatar aria-label="Changer ma photo de profil"><img src="img/avatars/avatar' + E.avatar + '.webp" alt=""></button>'
+  : '<button class="avatar vide' + (cls ? ' ' + cls : '') + '" data-avatar aria-label="Choisir ma photo de profil"><img class="avatar-feuille" src="img/feuille-avatar.webp" alt=""><span class="avatar-plus">' + I('plus') + '</span></button>';
+function choisirAvatar() {
+  let html = '<h2>Ma photo de profil</h2><p class="petit muted" style="margin:4px 0 14px">Choisis le visage qui te ressemble.</p><div class="grille-avatars">';
+  for (let i = 1; i <= NB_AVATARS; i++) html += '<button data-a="' + i + '" class="' + (E.avatar === i ? 'on' : '') + '" aria-label="Visage ' + i + '"><img src="img/avatars/avatar' + i + '.webp" alt=""></button>';
+  html += '</div>' + (E.avatar ? '<button class="btn contour large" data-a="0" style="margin-top:14px">Retirer ma photo</button>' : '');
+  feuille(html, f => $$('[data-a]', f).forEach(b => b.onclick = () => { E.avatar = +b.dataset.a || null; sauver(); fermerFeuille(); afficher(); }));
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-avatar]')) { e.preventDefault(); choisirAvatar(); } });
 const enTete = (titre, retour, droite) => '<div class="tete">' + (retour ? '<button class="tete-retour" data-retour="' + esc(retour) + '" aria-label="Retour">' + I('retour') + '</button>' : '') + '<h1>' + titre + '</h1>' + (droite || '') + '</div>';
 const pluriel = (n, mot) => n + ' ' + mot + (n > 1 ? 's' : '');
 
