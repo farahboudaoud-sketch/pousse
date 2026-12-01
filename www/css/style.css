@@ -378,6 +378,18 @@ button.avatar { border: 0; padding: 0; cursor: pointer; position: relative; }
 .onglet { flex-shrink: 0; border: 0; border-radius: 999px; padding: 0 20px; height: 42px; background: var(--carte); color: var(--encre); font: inherit; font-size: 15px; font-weight: 500; white-space: nowrap; box-shadow: 0 2px 8px rgba(90,75,40,.10), inset 0 0 0 1px var(--ligne); cursor: pointer; }
 .onglet.on { background: #4A5E2F; color: #FBF5E8; box-shadow: 0 4px 10px rgba(60,80,40,.22); }
 .recherche { margin-bottom: 14px; }
+/* Mes plantes / Découverte */
+.volets { display: flex; gap: 4px; padding: 4px; margin: -4px 0 16px; border-radius: 999px; background: var(--creux); box-shadow: inset 0 0 0 1px var(--ligne); }
+.volet { flex: 1; height: 38px; border: 0; border-radius: 999px; background: transparent; color: var(--encre2); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.volet.on { background: var(--carte); color: var(--encre); box-shadow: 0 2px 8px rgba(90,75,40,.14); }
+.dec-compte { margin: -6px 2px 12px; }
+.grille-decouverte { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.carte-decouverte { display: flex; flex-direction: column; align-items: center; padding: 8px 6px 10px; border-radius: 18px; background: var(--carte); box-shadow: 0 3px 10px rgba(90,75,40,.09); text-decoration: none; color: var(--encre); text-align: center; }
+.cd-image { position: relative; width: 100%; aspect-ratio: 1 / 1.12; border-radius: 14px; background: var(--creux); display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
+.cd-image img { height: 92%; width: auto; max-width: 94%; object-fit: contain; object-position: bottom; }
+.cd-chez { position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border-radius: 50%; background: #4A5E2F; color: #FBF5E8; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+.cd-chez svg { width: 13px; height: 13px; }
+.carte-decouverte b { font-family: var(--titre); font-size: 13px; font-weight: 800; margin-top: 7px; line-height: 1.2; overflow-wrap: anywhere; }
 .recherche input[type=search] { border-radius: 22px; background: var(--carte); border-color: var(--ligne); }
 
 /* Mon appartement */

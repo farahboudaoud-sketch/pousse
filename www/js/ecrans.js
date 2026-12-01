@@ -411,7 +411,7 @@ function ecranEspece(sp, q) {
   }).join('') + '</div>';
   const pieceReco = ok[0] ? ok[0].piece.id : '';
   const suite = '#/ajout/' + sp.id + (q.piece ? '?piece=' + q.piece : pieceReco ? '?piece=' + pieceReco : '') + (q.parent ? (q.piece || pieceReco ? '&' : '?') + 'parent=' + q.parent : '');
-  const html = '<div class="fiche-haut"><div class="barre"><button class="icone-btn" data-retour="#/ajout' + (q.piece ? '?piece=' + q.piece : '') + '" aria-label="Retour">' + I('retour') + '</button></div><div class="portrait"><img src="' + imgEspece(sp) + '" alt=""></div></div>' +
+  const html = '<div class="fiche-haut"><div class="barre"><button class="icone-btn" data-retour="' + (q.de === 'dec' ? '#/plantes?v=dec' : '#/ajout' + (q.piece ? '?piece=' + q.piece : '')) + '" aria-label="Retour">' + I('retour') + '</button></div><div class="portrait"><img src="' + imgEspece(sp) + '" alt=""></div></div>' +
     '<div class="fiche-nom"><h1>' + esc(sp.n) + '</h1><p class="latin">' + esc(sp.l) + '</p><div class="pastilles">' + (sp.genre ? '<span class="pastille neutre">fiche générale</span>' : '') + (sp.tx ? '<span class="pastille terre">' + I('patte') + (sp.tx === 'tous' ? 'Toxique' : 'Toxique pour les animaux') + '</span>' : '') + '</div></div>' +
     '<div class="ecran" style="padding-top:18px">' +
     '<div class="section" style="margin-top:0"><h2>Où la mettre chez toi</h2>' + conseil + '</div>' +

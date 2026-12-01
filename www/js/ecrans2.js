@@ -226,11 +226,31 @@ function ecranPersonnaliser() {
 }
 
 /* ---------- Plantes (style de la boutique, sans achat) ---------- */
+const DEC_GRASSES = ['aloe_vera','haworthia','echeveria','crassula','sedum_morganianum','senecio_rowleyanus','cactus_boule','cereus','opuntia','lithops','schlumbergera','euphorbia_trigona','beaucarnea','kalanchoe','gasteria','aeonium','graptopetalum','kalanchoe_tomentosa','pachyphytum','sempervivum','stapelia','pachypodium','adenium','euphorbia_milii','euphorbia_tirucalli','agave','mammillaria','rhipsalis','gymnocalycium','epiphyllum','hoya_kerrii','ceropegia','tillandsia'];
+const DEC_FLEURIES = ['phalaenopsis','dendrobium','spathiphyllum','anthurium','kalanchoe','saintpaulia','cyclamen','poinsettia','guzmania','paphiopedilum','cattleya','aechmea','vriesea','hibiscus','jasmin','gardenia','geranium','amaryllis','clivia','streptocarpus','azalee','bougainvillier','rose_miniature','hoya','schlumbergera','aeschynanthus','oxalis','mammillaria','adenium','euphorbia_milii','stapelia','mimosa','citronnier'];
+const DEC_AROMATIQUES = ['basilic','menthe','persil','ciboulette','romarin','thym','coriandre','citronnelle','sauge'];
+const DEC_FILTRES = [
+  ['toutes', 'Toutes', () => true],
+  ['faciles', 'Faciles', sp => sp.d === 1],
+  ['fleuries', 'Fleuries', sp => DEC_FLEURIES.includes(sp.id)],
+  ['retombantes', 'Retombantes', sp => sp.port === 'retombant'],
+  ['grasses', 'Grasses et cactus', sp => DEC_GRASSES.includes(sp.id)],
+  ['aromatiques', 'Aromatiques', sp => DEC_AROMATIQUES.includes(sp.id)],
+  ['animaux', 'Sans danger pour les animaux', sp => !sp.tx]
+];
+/* une carte par illustration : les fiches générales et les doublons sont écartés */
+function especesDecouverte() {
+  return window.PLANTES.filter(sp => !sp.genre && sp.img === sp.id).sort((a, b) => a.n.localeCompare(b.n, 'fr'));
+}
+
 function ecranPlantes() {
   const { q } = route();
   if (q.f) S.filtre = q.f === 'place' ? 'place' : S.filtre;
+  if (q.v === 'dec') S.volet = 'dec';
+  const dec = S.volet === 'dec';
   const filtres = [['toutes', 'Toutes'], ['soif', 'À arroser'], ['place', 'Mal placées']].concat(E.pieces.map(pc => ['p:' + pc.id, pc.nom]));
   if (!filtres.some(f => f[0] === S.filtre)) S.filtre = 'toutes';
+  if (!DEC_FILTRES.some(f => f[0] === S.decFiltre)) S.decFiltre = 'toutes';
   const liste = () => {
     let l = E.plantes.slice();
     const t = L.norm(S.recherche);
@@ -241,17 +261,39 @@ function ecranPlantes() {
     if (S.filtre !== 'place') l.sort((a, b) => a.surnom.localeCompare(b.surnom));
     return l.length ? '<div class="grille-plantes">' + l.map(cartePlante).join('') + '</div>' : '<div class="vide">' + (E.plantes.length ? 'Aucune plante ici.' : 'Pas encore de plantes.') + '</div>';
   };
+  const listeDec = () => {
+    const f = DEC_FILTRES.find(x => x[0] === S.decFiltre)[2];
+    const t = L.norm(S.recherche);
+    const chezMoi = new Set(E.plantes.map(p => especeDe(p).id));
+    const l = especesDecouverte().filter(sp => f(sp) && (!t || L.norm(sp.n + ' ' + sp.l + ' ' + (sp.s || []).join(' ')).includes(t)));
+    if (!l.length) return '<div class="vide">Aucune plante ne correspond.</div>';
+    return '<p class="muted petit dec-compte">' + l.length + ' plante' + (l.length > 1 ? 's' : '') + ' · touche-en une pour la découvrir ou l’ajouter</p>' +
+      '<div class="grille-decouverte">' + l.map(sp => '<a class="carte-decouverte" href="#/espece/' + sp.id + '?de=dec"><span class="cd-image"><img src="' + imgEspece(sp) + '" alt="" loading="lazy" decoding="async">' +
+        (chezMoi.has(sp.id) ? '<i class="cd-chez" title="Déjà chez toi">' + I('maison') + '</i>' : '') + '</span><b>' + esc(sp.n) + '</b></a>').join('') + '</div>';
+  };
   const rch = S.rechOuverte || S.recherche;
+  const volets = '<div class="volets"><button class="volet' + (dec ? '' : ' on') + '" data-v="mes">Mes plantes</button><button class="volet' + (dec ? ' on' : '') + '" data-v="dec">Découverte</button></div>';
+  const puces = dec ? DEC_FILTRES.map(([v, t]) => '<button class="onglet' + (S.decFiltre === v ? ' on' : '') + '" data-f="' + v + '">' + esc(t) + '</button>').join('')
+    : filtres.map(([v, t]) => '<button class="onglet' + (S.filtre === v ? ' on' : '') + '" data-f="' + v + '">' + esc(t) + '</button>').join('');
   return {
     html: '<div class="ecran plantes">' + enTete('Plantes', null, '<button class="tete-ic" id="ouvrir" aria-label="Chercher une plante">' + I('loupe') + '</button><a class="tete-ic plein" href="#/ajout" aria-label="Ajouter une plante">' + I('plus') + '</a>') +
-      (rch ? '<div class="recherche">' + I('loupe') + '<input type="search" id="rch" placeholder="Chercher par nom" value="' + esc(S.recherche) + '"></div>' : '') +
-      '<div class="onglets">' + filtres.map(([v, t]) => '<button class="onglet' + (S.filtre === v ? ' on' : '') + '" data-f="' + v + '">' + esc(t) + '</button>').join('') + '</div>' +
-      '<div id="liste">' + liste() + '</div></div>',
+      volets +
+      (rch ? '<div class="recherche">' + I('loupe') + '<input type="search" id="rch" placeholder="' + (dec ? 'Chercher une espèce' : 'Chercher par nom') + '" value="' + esc(S.recherche) + '"></div>' : '') +
+      '<div class="onglets">' + puces + '</div>' +
+      '<div id="liste">' + (dec ? listeDec() : liste()) + '</div></div>',
     nav: 'plantes',
+    garderDefilement: dec && q.v === 'dec' && S.decDefil != null,
     init: r => {
-      const i = $('#rch', r); if (i) { i.oninput = e => { S.recherche = e.target.value; $('#liste', r).innerHTML = liste(); }; if (S.rechOuverte && !S.recherche) i.focus(); }
+      const rafraichir = () => { $('#liste', r).innerHTML = dec ? listeDec() : liste(); };
+      const i = $('#rch', r); if (i) { i.oninput = e => { S.recherche = e.target.value; rafraichir(); }; if (S.rechOuverte && !S.recherche) i.focus(); }
       $('#ouvrir', r).onclick = () => { S.rechOuverte = !rch; if (!S.rechOuverte) S.recherche = ''; afficher(); };
-      $$('.onglet', r).forEach(b => b.onclick = () => { S.filtre = b.dataset.f; if (location.hash.includes('?')) location.hash = '#/plantes'; else afficher(); });
+      $$('.volet', r).forEach(b => b.onclick = () => { if ((b.dataset.v === 'dec') === dec) return; S.volet = b.dataset.v; S.recherche = ''; S.rechOuverte = false; S.decDefil = null; if (location.hash.includes('?')) location.hash = '#/plantes'; else afficher(); });
+      $$('.onglet', r).forEach(b => b.onclick = () => {
+        if (dec) { S.decFiltre = b.dataset.f; S.decDefil = null; if (location.hash.includes('?')) location.hash = '#/plantes'; else afficher(); return; }
+        S.filtre = b.dataset.f; if (location.hash.includes('?')) location.hash = '#/plantes'; else afficher();
+      });
+      $$('.carte-decouverte', r).forEach(a => a.addEventListener('click', () => { S.decDefil = window.scrollY; }));
+      if (dec && q.v === 'dec' && S.decDefil != null) { const y = S.decDefil; requestAnimationFrame(() => window.scrollTo(0, y)); }
       const on = $('.onglet.on', r); if (on && on.offsetLeft > 200) on.parentElement.scrollLeft = on.offsetLeft - 20;
     }
   };
