@@ -11,7 +11,9 @@ function test(nom, f) { f(); n++; }
 
 test('base de plantes valide', () => {
   const ids = new Set();
-  const imgs = ['monstera', 'pothos', 'calathea', 'sansevieria', 'ficus_lyrata', 'zamioculcas', 'orchidee', 'fougere', 'spathiphyllum', 'pilea', 'cactus', 'aloe_vera'];
+  const fs = require('fs');
+  const imgs = fs.readdirSync(path.join(__dirname, '..', 'www', 'img', 'plantes')).map(f => f.replace(/\.webp$/, ''));
+  window.ILLUSTRATIONS.forEach(([k]) => assert(imgs.includes(k), 'illustration manquante ' + k));
   PLANTES.forEach(p => {
     assert(!ids.has(p.id), 'doublon ' + p.id); ids.add(p.id);
     assert(imgs.includes(p.img), 'image inconnue ' + p.id);
