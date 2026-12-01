@@ -156,7 +156,7 @@ function ecranAppart() {
   if (PLAN.placerAuto()) sauver();
   const sans = E.plantes.filter(p => !piece(p.piece));
   const { il, assoc, hors } = associationIllu();
-  const illu = assoc.length >= Math.min(3, E.pieces.length) && assoc.length * 2 >= E.pieces.length;
+  const illu = illuUtilisee();
   const vue = illu ? 'illu' : 'plan';
   const voirPlantes = S.appPlantes !== false;
   const pct = (v, t) => (v / t * 100).toFixed(2) + '%';
