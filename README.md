@@ -4,7 +4,7 @@ Application Android personnelle pour prendre soin de ses plantes d'intérieur : 
 
 ## Prise en main en vidéo
 
-[▶ Regarder la vidéo de prise en main](docs/pousse-prise-en-main.mp4) (1 min 37, avec musique). Elle est aussi jointe à chaque version dans **Releases**, à côté de l'APK.
+[▶ Regarder la vidéo de prise en main](docs/pousse-prise-en-main.mp4) (2 min, avec musique). Elle est aussi jointe à chaque version dans **Releases**, à côté de l'APK.
 
 ## Installer l'application sur le téléphone
 

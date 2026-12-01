@@ -380,11 +380,12 @@ function ecranIdentifier(q) {
       b.onclick = async () => {
         const f = await choisirImage(); if (!f) return;
         const zone = $('#res', r);
-        zone.innerHTML = '<p class="muted petit" style="text-align:center">Pl@ntNet réfléchit…</p>';
+        const apercu = '<img class="id-photo" src="' + URL.createObjectURL(f) + '" alt="Ta photo">';
+        zone.innerHTML = apercu + '<p class="muted petit" style="text-align:center">Pl@ntNet réfléchit…</p>';
         try {
           const l = await identifier(f);
           if (!l.length) { zone.innerHTML = '<p class="muted petit">Pas de résultat. Essaie avec une autre photo, plus proche d’une feuille.</p>'; return; }
-          zone.innerHTML = '<p class="petit muted" style="margin-bottom:8px">Résultats les plus probables :</p>' + l.map(x => '<a class="resultat" href="' + (x.fiche ? suite(x.fiche) : '#/fiche-perso?latin=' + encodeURIComponent(x.latin)) + '"><div class="vignette"><img src="' + imgEspece(x.fiche) + '" alt=""></div><div style="flex:1;min-width:0"><b>' + esc(x.noms[0] || x.latin) + '</b> <span class="pastille neutre">' + Math.round(x.score * 100) + ' %</span><p class="latin petit">' + esc(x.latin) + '</p><p class="petit muted">' + (x.fiche ? 'Fiche : ' + esc(x.fiche.n) : 'Pas dans la base : créer sa fiche') + '</p></div></a>').join('');
+          zone.innerHTML = apercu + '<p class="petit muted" style="margin-bottom:8px">Résultats les plus probables :</p>' + l.map(x => '<a class="resultat" href="' + (x.fiche ? suite(x.fiche) : '#/fiche-perso?latin=' + encodeURIComponent(x.latin)) + '"><div class="vignette"><img src="' + imgEspece(x.fiche) + '" alt=""></div><div style="flex:1;min-width:0"><b>' + esc(x.noms[0] || x.latin) + '</b> <span class="pastille neutre">' + Math.round(x.score * 100) + ' %</span><p class="latin petit">' + esc(x.latin) + '</p><p class="petit muted">' + (x.fiche ? 'Fiche : ' + esc(x.fiche.n) : 'Pas dans la base : créer sa fiche') + '</p></div></a>').join('');
         } catch (e) {
           zone.innerHTML = '<p class="erreur">' + (e.message === 'cle-invalide' ? 'La clé Pl@ntNet est refusée : vérifie-la dans les réglages.' : 'Connexion impossible. Vérifie ta connexion internet et réessaie.') + '</p>';
         }
@@ -641,6 +642,7 @@ window.addEventListener('hashchange', () => {
 });
 
 function demarrer() {
+  appliquerTheme();
   afficher();
   const intro = $('#intro');
   if (intro) setTimeout(() => { intro.classList.add('out'); setTimeout(() => intro.remove(), 600); }, 1700);

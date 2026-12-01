@@ -3,7 +3,7 @@
 
 const CLE = 'pousse-v1';
 const cleIdentification = () => ((E.reglages.plantnet || '').trim() || ((window.POUSSE_CONFIG || {}).plantnet || '').trim());
-const ETAT_VIDE = () => ({ version: 1, bienvenue: false, setupFait: false, pieces: [], plantes: [], historique: [], especesPerso: [], reglages: { notifs: true, heure: '09:00', plantnet: '' } });
+const ETAT_VIDE = () => ({ version: 1, bienvenue: false, setupFait: false, pieces: [], plantes: [], historique: [], especesPerso: [], reglages: { notifs: true, heure: '09:00', plantnet: '', theme: 'clair' } });
 let E = charger();
 
 function charger() {
@@ -34,7 +34,20 @@ function nomPiece(p) { return p ? p.nom : 'Sans pièce'; }
 function imgPlante(p) { return 'img/plantes/' + especeDe(p).img + '.webp'; }
 function imgEspece(sp) { return 'img/plantes/' + (sp ? sp.img : 'monstera') + '.webp'; }
 function decorDe(pc) { return L.DECORS[(L.TYPES_PIECES[pc.type] || L.TYPES_PIECES.autre).decor]; }
-function estNuit() { const h = new Date().getHours(); return h >= 20 || h < 7; }
+// Les pièces passent en vue de nuit de 19 h 30 à 8 h
+function estNuit(d) { d = d || new Date(); const m = d.getHours() * 60 + d.getMinutes(); return m >= 19 * 60 + 30 || m < 8 * 60; }
+
+/* ---------- Thème clair, sombre ou automatique ---------- */
+function themeSombre() { const t = (E.reglages && E.reglages.theme) || 'clair'; return t === 'sombre' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); }
+function appliquerTheme() {
+  const s = themeSombre();
+  document.documentElement.classList.toggle('sombre', s);
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = s ? '#161E15' : '#F4E8CF';
+  try { localStorage.setItem('pousse-theme', s ? 'sombre' : 'clair'); } catch (e) { /* rien */ }
+  const B = natif() && plugin('SystemBars');
+  if (B && B.setStyle) B.setStyle({ style: s ? 'DARK' : 'LIGHT' }).catch(() => {});
+}
+if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => appliquerTheme());
 function imgDecor(pc, nuit) { return 'img/pieces/' + decorDe(pc).img + (nuit ? '_nuit' : '_jour') + '.webp'; }
 function evalPlante(p) { const pc = piece(p.piece); return pc ? L.evaluer(especeDe(p), pc, p.zone) : { k: 0, raisons: [] }; }
 function lieu(p) { const pc = piece(p.piece); return pc ? pc.nom + ' · ' + (L.ZONES[p.zone] || L.ZONES.sol).n : 'Sans pièce'; }
@@ -280,12 +293,21 @@ function reduireImage(fichier, max) {
     r.readAsDataURL(fichier);
   });
 }
+// Propose l'appareil photo ou la galerie, puis renvoie l'image choisie (ou null)
 function choisirImage() {
   return new Promise(ok => {
-    const i = document.createElement('input');
-    i.type = 'file'; i.accept = 'image/*';
-    i.onchange = () => ok(i.files && i.files[0] ? i.files[0] : null);
-    i.click();
+    let rendu = false;
+    const ouvrir = camera => {
+      const i = document.createElement('input');
+      i.type = 'file'; i.accept = 'image/*';
+      if (camera) i.setAttribute('capture', 'environment');
+      i.onchange = () => { rendu = true; ok(i.files && i.files[0] ? i.files[0] : null); };
+      i.click();
+    };
+    feuille('<h2>Ajouter une photo</h2><div class="menu-feuille"><button data-cam>' + I('photo') + 'Prendre une photo</button><button data-gal>' + I('image') + 'Choisir dans la galerie</button></div>', f => {
+      f.querySelector('[data-cam]').onclick = () => { rendu = true; fermerFeuille(); ouvrir(true); };
+      f.querySelector('[data-gal]').onclick = () => { rendu = true; fermerFeuille(); ouvrir(false); };
+    });
   });
 }
 

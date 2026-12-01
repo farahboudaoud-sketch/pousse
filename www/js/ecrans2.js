@@ -396,7 +396,7 @@ function ecranReglages() {
     '<div class="carte-reglages">' +
     '<label class="reglage"><span class="reg-ic">' + IC('cloche') + '</span><span class="reg-t">Notifications</span><input type="checkbox" class="bascule-on" id="notifs"' + (R.notifs ? ' checked' : '') + '></label>' +
     ligne('rappel', 'Rappels d’arrosage', esc((R.heure || '09:00').replace(':', ' h ')), 'id="heure"') +
-    ligne('theme', 'Thème', 'Clair', 'id="theme"') +
+    ligne('theme', 'Thème', { clair: 'Clair', sombre: 'Sombre', auto: 'Automatique' }[R.theme || 'clair'], 'id="theme"') +
     ligne('langue', 'Langue', 'Français', 'id="langue"') + '</div>' +
     '<div class="carte-reglages">' +
     ligne('cle', 'Clé Pl@ntNet', R.plantnet ? 'La mienne' : cleIntegree ? 'Intégrée' : 'À ajouter', 'id="cle"') +
@@ -417,7 +417,9 @@ function ecranReglages() {
       $('#heure', r).onclick = () => feuille('<h2>Rappels d’arrosage</h2><p class="petit muted" style="margin:6px 0 12px">Une notification chaque jour où une plante a besoin de toi, à cette heure-là.</p><input type="time" id="h" value="' + esc(R.heure || '09:00') + '"><button class="btn large" data-ok style="margin-top:12px">Enregistrer</button>', f => {
         f.querySelector('[data-ok]').onclick = () => { R.heure = f.querySelector('#h').value || '09:00'; sauver(); fermerFeuille(); afficher(); toast('Rappels à ' + R.heure.replace(':', ' h ')); };
       });
-      $('#theme', r).onclick = () => feuille('<h2>Thème</h2><div class="menu-feuille"><button class="on">' + I('soleil') + 'Clair</button><button disabled>' + I('lune') + 'Sombre · bientôt</button></div>');
+      $('#theme', r).onclick = () => feuille('<h2>Thème</h2><div class="menu-feuille">' + [['clair', 'soleil', 'Clair'], ['sombre', 'lune', 'Sombre'], ['auto', 'reglages', 'Automatique (comme le téléphone)']].map(([k, ic, t]) => '<button data-th="' + k + '" class="' + ((R.theme || 'clair') === k ? 'on' : '') + '">' + I(ic) + t + ((R.theme || 'clair') === k ? I('check') : '') + '</button>').join('') + '</div>', f => {
+        f.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { R.theme = b.dataset.th; sauver(); appliquerTheme(); fermerFeuille(); afficher(); });
+      });
       $('#langue', r).onclick = () => feuille('<h2>Langue</h2><div class="menu-feuille"><button class="on">' + I('check') + 'Français</button></div>');
       $('#cle', r).onclick = () => feuille('<h2>Identification par photo</h2><p class="petit muted" style="margin:6px 0 4px">' + (cleIntegree ? 'Elle marche déjà : une clé est intégrée à l’appli. Tu peux coller ta propre clé ci-dessous (facultatif).' : 'Crée un compte gratuit sur my.plantnet.org, puis copie ta clé d’API ici (500 identifications par jour).') + ' La photo est envoyée à Pl@ntNet seulement quand tu lances une identification.</p><label class="champ"><span>Ma clé Pl@ntNet</span><input type="password" id="k" value="' + esc(R.plantnet) + '" placeholder="2b10…" autocomplete="off"></label><button class="btn large" data-ok style="margin-top:12px">Enregistrer</button>', f => {
         f.querySelector('[data-ok]').onclick = () => { R.plantnet = f.querySelector('#k').value.trim(); sauver(); fermerFeuille(); afficher(); toast(R.plantnet ? 'Clé enregistrée' : 'Clé retirée'); };
