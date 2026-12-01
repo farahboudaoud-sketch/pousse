@@ -44,6 +44,11 @@ function journaliser(pid, type, note, date) { E.historique.unshift({ id: uid(), 
 const I = (() => {
   const p = {
     maison: '<path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>',
+    plan: '<rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/><path d="M3.5 12h9v8.5M12.5 3.5v8.5"/>',
+    profil: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
+    trophee: '<path d="M8 4h8v5a4 4 0 0 1-8 0Z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7"/>',
+    cadenas: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    aide: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01"/>',
     cube: '<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9Z"/><path d="M12 12 20 7.5M12 12 4 7.5M12 12v9"/>',
     grille: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M4 12h16"/>',
     feuille: '<path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19c3-4 6-6.5 10-8.5"/>',
@@ -129,13 +134,16 @@ function confirmer(titre, texte, bouton, faire) {
 /* ---------- Soins : actions ---------- */
 function faireArroser(p, date) {
   const avant = JSON.stringify(p);
+  const ecart = Math.round((L.jour(date) - L.prochainArrosage(p, especeDe(p), date || auj())) / 864e5);
   L.arroser(p, especeDe(p), date || auj());
   journaliser(p.id, 'arrosage', '', date);
+  if (typeof xpArrosage === 'function') xpArrosage(p, ecart);
   sauver();
   return avant;
 }
 function annulable(p, avant, message) {
   toast(message, 'Annuler', () => {
+    if (typeof annulerGain === 'function') annulerGain(p.id);
     const ancien = JSON.parse(avant);
     Object.keys(p).forEach(k => { if (!(k in ancien)) delete p[k]; });
     Object.assign(p, ancien);
@@ -147,10 +155,10 @@ function annulable(p, avant, message) {
 function soigner(id, type) {
   const p = plante(id); if (!p) return;
   const avant = JSON.stringify(p);
-  if (type === 'arrosage') { faireArroser(p); annulable(p, avant, p.surnom + ' a bu'); return; }
+  if (type === 'arrosage') { faireArroser(p); const xp = S.xpGagne; const msg = () => annulable(p, avant, p.surnom + ' a bu' + (xp ? ' · +' + xp + ' XP' : '')); if (typeof arrosageEnCours === 'function') arrosageEnCours(p, xp, msg); else msg(); return; }
   if (type === 'report') { L.reporter(p, auj(), 2); journaliser(p.id, 'report'); sauver(); annulable(p, avant, 'C’est noté : prochain arrosage dans 2 jours'); return; }
-  if (type === 'engrais') { p.engrais = auj(); journaliser(p.id, 'engrais'); sauver(); annulable(p, avant, 'Engrais noté pour ' + p.surnom); return; }
-  if (type === 'rempotage') { p.rempote = auj(); journaliser(p.id, 'rempotage'); sauver(); annulable(p, avant, p.surnom + ' a un nouveau pot'); }
+  if (type === 'engrais') { p.engrais = auj(); journaliser(p.id, 'engrais'); sauver(); annulable(p, avant, 'Engrais noté pour ' + p.surnom + (S.xpGagne ? ' · +' + S.xpGagne + ' XP' : '')); return; }
+  if (type === 'rempotage') { p.rempote = auj(); journaliser(p.id, 'rempotage'); sauver(); annulable(p, avant, p.surnom + ' a un nouveau pot' + (S.xpGagne ? ' · +' + S.xpGagne + ' XP' : '')); }
 }
 
 // Toutes les tâches, triées par date
@@ -297,3 +305,7 @@ async function identifier(fichier) {
     fiche: L.rapprocher(toutesEspeces(), x.species.scientificNameWithoutAuthor)
   }));
 }
+
+// Chaque événement du journal peut rapporter de l'XP (voir jeu.js)
+const _journaliser = journaliser;
+journaliser = function (pid, type, note, date) { _journaliser(pid, type, note, date); if (type !== 'arrosage' && typeof xpJournal === 'function') xpJournal(pid, type, date); };

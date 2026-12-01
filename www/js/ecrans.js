@@ -15,12 +15,16 @@ function route() {
 }
 
 function afficher() {
+  if (typeof verifierJeu === 'function') verifierJeu();
   const { parts, q } = route();
   const [a, b, c] = parts;
   let ecran;
   if (!E.bienvenue) ecran = ecranBienvenue();
   else if (!E.setupFait && a !== 'reglages') ecran = a === 'creer' || (!E.pieces.length && a !== 'setup') ? ecranCreer() : ecranSetup(true);
   else if (!a) ecran = ecranAccueil();
+  else if (a === 'profil') ecran = ecranProfil();
+  else if (a === 'reussites') ecran = ecranReussites();
+  else if (a === 'apropos') ecran = ecranApropos();
   else if (a === 'plantes') ecran = ecranPlantes();
   else if (a === 'appart') ecran = ecranAppart();
   else if (a === 'alertes') ecran = ecranAlertes();
@@ -327,25 +331,35 @@ function ecranAccueil() {
 }
 
 /* ---------- Mon appart ---------- */
-// Pièces de l'appart illustré (img/appart-illustre.webp, 1124 × 756 px) : [x, y, largeur, hauteur]
-const ILLU = { W: 1124, H: 756, zones: { chambre: [175, 36, 319, 255], salle_de_bain: [494, 20, 218, 264], cuisine: [712, 28, 372, 378], salon: [50, 291, 535, 413], entree: [585, 384, 403, 312] } };
-// Chaque pièce dessinée reçoit une pièce de l'appart du même type (la première libre) ; les autres restent « hors du dessin »
+// Appartements illustrés (images détourées) : origine du recadrage, taille, et pièces [type, [x, y, largeur, hauteur]] dans l'image d'origine
+const ILLUS = [
+  { img: 'img/appart-t1.webp', o: [178, 26], W: 1352, H: 966, zones: [['salon', [230, 300, 770, 480]], ['cuisine', [640, 90, 330, 220]], ['salle_de_bain', [970, 60, 340, 320]], ['entree', [1010, 380, 390, 380]]] },
+  { img: 'img/appart-t2.webp', o: [143, 4], W: 1356, H: 978, zones: [['chambre', [190, 60, 400, 420]], ['salle_de_bain', [600, 60, 200, 400]], ['cuisine', [810, 60, 450, 420]], ['salon', [220, 480, 620, 400]], ['entree', [850, 470, 470, 330]]] },
+  { img: 'img/appart-t4.webp', o: [149, 34], W: 1387, H: 929, zones: [['chambre', [240, 110, 290, 300]], ['chambre', [530, 110, 270, 300]], ['salle_de_bain', [800, 110, 170, 300]], ['chambre', [970, 110, 260, 300]], ['salon', [230, 420, 570, 330]], ['cuisine', [800, 420, 310, 330]], ['entree', [1110, 400, 260, 360]]] },
+  { img: 'img/appart-t5.webp', o: [39, 29], W: 1497, H: 968, zones: [['chambre', [110, 70, 290, 370]], ['chambre', [395, 70, 220, 370]], ['salle_de_bain', [615, 70, 210, 370]], ['chambre', [825, 70, 280, 370]], ['chambre', [1105, 70, 200, 370]], ['salon', [110, 470, 610, 360]], ['cuisine', [735, 470, 440, 360]], ['entree', [1205, 400, 270, 380]]] }
+];
+// Choisit l'image qui place le plus de pièces de l'appart (puis celle qui laisse le moins de pièces dessinées vides)
 function associationIllu() {
-  const libres = E.pieces.slice(), assoc = {};
-  Object.keys(ILLU.zones).forEach(t => {
-    let i = libres.findIndex(p => p.type === t);
-    if (i < 0 && t === 'chambre') i = libres.findIndex(p => p.type === 'bureau');
-    if (i >= 0) assoc[t] = libres.splice(i, 1)[0];
+  let mieux = null;
+  ILLUS.forEach(il => {
+    const libres = E.pieces.slice(), assoc = [];
+    il.zones.forEach(([t, r]) => {
+      let i = libres.findIndex(p => p.type === t);
+      if (i < 0 && t === 'chambre') i = libres.findIndex(p => p.type === 'bureau');
+      if (i >= 0) assoc.push({ pc: libres.splice(i, 1)[0], r: [r[0] - il.o[0], r[1] - il.o[1], r[2], r[3]] });
+    });
+    const score = assoc.length * 10 - (il.zones.length - assoc.length);
+    if (!mieux || score > mieux.score) mieux = { il, assoc, hors: libres, score };
   });
-  return { assoc, hors: libres };
+  return mieux;
 }
 
 function ecranAppart() {
   if (PLAN.placerAuto()) sauver();
   const nuit = false;
   const sans = E.plantes.filter(p => !piece(p.piece));
-  const { assoc, hors } = associationIllu();
-  const illu = Object.keys(assoc).length >= 4;
+  const { il, assoc, hors } = associationIllu();
+  const illu = assoc.length >= Math.min(3, E.pieces.length) && assoc.length * 2 >= E.pieces.length;
   const vue = illu && S.appVue !== 'plan' ? 'illu' : 'plan';
   const voirPlantes = S.appPlantes !== false;
   const aArroser = p => L.prochainArrosage(p, especeDe(p), auj()) <= L.jour();
@@ -357,20 +371,18 @@ function ecranAppart() {
   if (!E.pieces.length) {
     html += '<div class="carte vide" style="margin-top:16px"><p>Ton appart n’a pas encore de pièce.</p><a class="btn" href="#/setup" style="margin-top:12px">' + I('plus') + 'Ajouter une pièce</a></div>';
   } else if (vue === 'illu') {
-    html += '<div class="illu-boite"><div class="illu-cadre' + (S.planGrand ? ' grand' : '') + '"><div class="illu"><img class="illu-img" src="img/appart-illustre.webp" alt="Mon appartement en 3D">';
-    Object.keys(assoc).forEach(t => {
-      const pc = assoc[t], [x, y, w, h] = ILLU.zones[t];
-      html += '<a class="illu-zone" href="#/piece/' + pc.id + '" aria-label="' + esc(pc.nom) + ', ' + nb(E.plantes.filter(p => p.piece === pc.id).length, 'plante') + '" style="left:' + pct(x, ILLU.W) + ';top:' + pct(y, ILLU.H) + ';width:' + pct(w, ILLU.W) + ';height:' + pct(h, ILLU.H) + '"></a>';
+    html += '<div class="illu-boite"><div class="illu-cadre' + (S.planGrand ? ' grand' : '') + '"><div class="illu"><img class="illu-img" src="' + il.img + '" alt="Mon appartement en 3D">';
+    assoc.forEach(({ pc, r: [x, y, w, h] }) => {
+      html += '<a class="illu-zone" href="#/piece/' + pc.id + '" aria-label="' + esc(pc.nom) + ', ' + nb(E.plantes.filter(p => p.piece === pc.id).length, 'plante') + '" style="left:' + pct(x, il.W) + ';top:' + pct(y, il.H) + ';width:' + pct(w, il.W) + ';height:' + pct(h, il.H) + '"></a>';
     });
-    if (voirPlantes) Object.keys(assoc).forEach(t => {
-      const pc = assoc[t], [x, y, w, h] = ILLU.zones[t];
+    if (voirPlantes) assoc.forEach(({ pc, r: [x, y, w, h] }) => {
       const ps = E.plantes.filter(p => p.piece === pc.id);
-      html += '<span class="illu-etiquette" style="left:' + pct(x + w / 2, ILLU.W) + ';top:' + pct(y + h * .4, ILLU.H) + '">' + esc(pc.nom) + ' · ' + ps.length + '</span>';
+      html += '<span class="illu-etiquette" style="left:' + pct(x + w / 2, il.W) + ';top:' + pct(y + h * .4, il.H) + '">' + esc(pc.nom) + ' · ' + ps.length + '</span>';
       const cols = Math.min(ps.length, 4) || 1, rangs = Math.ceil(ps.length / cols);
       ps.forEach((p, k) => {
         const px = x + w * (.16 + .68 * ((k % cols) + .5) / cols), py = y + h * (.56 + .32 * (Math.floor(k / cols) + .5) / rangs);
         const soif = aArroser(p);
-        html += '<a class="illu-plante' + (soif ? ' soif' : '') + '" href="#/plante/' + p.id + '" aria-label="' + esc(p.surnom) + (soif ? ', à arroser' : '') + '" style="left:' + pct(px, ILLU.W) + ';top:' + pct(py, ILLU.H) + '"><i class="point k' + evalPlante(p).k + '"></i></a>';
+        html += '<a class="illu-plante' + (soif ? ' soif' : '') + '" href="#/plante/' + p.id + '" aria-label="' + esc(p.surnom) + (soif ? ', à arroser' : '') + '" style="left:' + pct(px, il.W) + ';top:' + pct(py, il.H) + '"><i class="point k' + evalPlante(p).k + '"></i></a>';
       });
     });
     html += '</div></div><button class="icone-btn zoom" id="zoom" aria-label="' + (S.planGrand ? 'Réduire l’appart' : 'Agrandir l’appart') + '">' + I(S.planGrand ? 'croix' : 'loupe') + '</button></div>';
@@ -817,7 +829,7 @@ function ecranVacances() {
 /* ---------- Réglages ---------- */
 function ecranReglages() {
   const R = E.reglages;
-  const html = '<div class="ecran">' + entete('Réglages', '#/') +
+  const html = '<div class="ecran">' + entete('Paramètres', '#/profil') +
     '<div class="carte"><div class="interrupteur"><div><b>Rappels</b><p class="petit muted">Une notification les jours où il y a des soins</p></div><input type="checkbox" id="notifs"' + (R.notifs ? ' checked' : '') + '></div>' +
     '<label class="champ"><span>Heure du rappel</span><input type="time" id="heure" value="' + esc(R.heure) + '"></label></div>' +
     '<div class="carte"><b>Identification par photo</b><p class="petit muted" style="margin:6px 0 4px">' + (((window.POUSSE_CONFIG || {}).plantnet) ? 'Elle marche déjà : une clé est intégrée à l’appli. Tu peux coller ta propre clé ci-dessous (facultatif).' : 'Crée un compte gratuit sur my.plantnet.org, puis copie ta clé d’API ici (500 identifications par jour).') + ' La photo est envoyée à Pl@ntNet seulement quand tu lances une identification.</p><label class="champ"><span>Clé Pl@ntNet</span><input type="password" id="cle" value="' + esc(R.plantnet) + '" placeholder="2b10…" autocomplete="off"></label></div>' +
@@ -907,4 +919,4 @@ function demarrer() {
   // à minuit, on rafraîchit les tâches du jour
   setInterval(() => { if (new Date().getHours() === 0 && new Date().getMinutes() < 2) { afficher(); majWidget(); } }, 60000);
 }
-demarrer();
+
