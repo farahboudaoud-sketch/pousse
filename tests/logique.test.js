@@ -9,6 +9,18 @@ const sp = id => PLANTES.find(p => p.id === id);
 let n = 0;
 function test(nom, f) { f(); n++; }
 
+test('numéro de version', () => {
+  const { calculer } = require(path.join(__dirname, '../scripts/version.js'));
+  const J = 86400000, t = Date.parse('2026-12-01T12:00:00Z');
+  assert.strictEqual(calculer('v1.0.19', t, t + 2 * J), '1.0.20');
+  assert.strictEqual(calculer('v1.0.20', t, t + 3 * J), '1.1.0');
+  assert.strictEqual(calculer('v1.1.0', t, t + J), '1.1.1');
+  assert.strictEqual(calculer('v1.4.2', t, t + 31 * J), '2.0.0');
+  assert.strictEqual(calculer('v1.4.2', t, t + 31 * J, 'Petit correctif [sans majeure]'), '1.5.0');
+  assert.strictEqual(calculer('v1.4.2', t, t + J, 'x [version 1.5.0]'), '1.5.0');
+  assert.strictEqual(calculer(null, 0, t), '1.0.0');
+});
+
 test('base de plantes valide', () => {
   const ids = new Set();
   const fs = require('fs');

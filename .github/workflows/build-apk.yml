@@ -32,8 +32,11 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
 
-      - name: Numéro de version
-        run: echo "APP_VERSION=1.0.${{ github.run_number }}" >> "$GITHUB_ENV"
+      - name: Numéro de version (dernière release + 1, règle des 3 jours et du mois)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MESSAGE_COMMIT: ${{ github.event.head_commit.message }}
+        run: node scripts/version.js
 
       - name: Installer les dépendances
         run: npm ci
