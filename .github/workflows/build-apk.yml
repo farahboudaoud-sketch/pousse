@@ -76,5 +76,9 @@ jobs:
           body: |
             Télécharge le fichier **pousse-${{ env.APP_VERSION }}.apk** ci-dessous depuis ton téléphone Android, puis ouvre-le pour l'installer.
             Les mises à jour s'installent par-dessus la version précédente, sans perdre tes plantes ni ton appartement.
-          files: dist/*.apk
+
+            La vidéo **pousse-prise-en-main.mp4** montre comment utiliser l'appli en une minute et demie.
+          files: |
+            dist/*.apk
+            docs/pousse-prise-en-main.mp4
           make_latest: true

@@ -2,6 +2,10 @@
 
 Application Android personnelle pour prendre soin de ses plantes d'intérieur : on dessine son appartement, on installe ses plantes dans des pièces illustrées, et Pousse dit quand arroser, nourrir et rempoter, et si chaque plante est bien placée.
 
+## Prise en main en vidéo
+
+[▶ Regarder la vidéo de prise en main](docs/pousse-prise-en-main.mp4) (1 min 37, avec musique). Elle est aussi jointe à chaque version dans **Releases**, à côté de l'APK.
+
 ## Installer l'application sur le téléphone
 
 1. Sur ton téléphone, ouvre la page **Releases** de ce dépôt (colonne de droite sur GitHub, ou `…/pousse/releases`).
